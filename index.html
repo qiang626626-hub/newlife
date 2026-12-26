@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>116台糖共同科目 70天每日衝刺系統（v2 歷屆真題升級版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 500: '#22c55e', 600: '#166534', 700: '#14532d', 800: '#0f3f22' },
+            slatebg: '#f4f6f4',
+            accent: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #f4f6f4; color: #1e293b; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .perspective { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col pb-20 md:pb-10">
+
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <i data-lucide="target" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">116台糖共同科目 70天衝刺</h1>
+          <p class="text-[11px] text-slate-500 truncate">v2 歷屆真題升級版｜108–115年完整收錄</p>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1" id="desktop-nav"></nav>
+      <div class="flex items-center gap-1.5 bg-accent-50 text-accent-600 px-3 py-1.5 rounded-full text-xs font-bold border border-accent-100 shrink-0">
+        <i data-lucide="flame" class="w-4 h-4 fill-accent-500 text-accent-500"></i>
+        <span id="streak-badge">0 天</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5" id="app-main"></main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-1">
+    <div class="grid grid-cols-5 h-16" id="mobile-nav"></div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirm Modal -->
+  <div id="modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
+      <h3 id="modal-title" class="text-base font-bold text-slate-800 mb-2">確認</h3>
+      <p id="modal-msg" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">取消</button>
+        <button id="modal-ok" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-700">確定</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// =========================================================================
+// 1. TRANSLATION DATA BANK (23 真題 + 47 模擬題 = 70 題)
+// Fields: id, yr, type ('new'|'old'|'sim'), tp (topic), en, kw ([[en,zh]...]), ch (chunks), zh, pts
+// =========================================================================
+const TRANS_REAL = [
+  {id:'r115-1',yr:'115真題-1',type:'new',tp:'科技防詐',
+   en:"Hundreds of millions of people worldwide fall victim to online scams each year, with financial losses amounting to hundreds of billions of US dollars.",
+   kw:[['hundreds of millions','數億'],['fall victim to','成為…的受害者'],['online scams','網路詐騙'],['financial losses','財務損失'],['amounting to','高達／總計達'],['hundreds of billions','數千億']],
+   ch:"Hundreds of millions of people worldwide / fall victim to online scams each year, / with financial losses / amounting to hundreds of billions of US dollars.",
+   zh:"全球每年有數億人成為網路詐騙的受害者，造成的財務損失高達數千億美元。",
+   pts:['數億人','網路詐騙受害者','財務損失高達數千億美元']},
+  {id:'r115-2',yr:'115真題-2',type:'new',tp:'生活健康',
+   en:"Sugar intake is necessary for the body. However, consuming too much sugar can lead to weight gain, and it may also trigger mood swings or impair concentration.",
+   kw:[['sugar intake','糖分攝取'],['necessary','必要的'],['However','然而(轉折)'],['consuming','攝取／食用'],['lead to weight gain','導致體重增加'],['trigger mood swings','引發情緒波動'],['impair concentration','損害專注力']],
+   ch:"Sugar intake is necessary for the body. / However, consuming too much sugar / can lead to weight gain, / and it may also trigger mood swings / or impair concentration.",
+   zh:"糖分攝取對身體是必要的。然而，攝取過多糖分會導致體重增加，也可能引發情緒波動或損害專注力。",
+   pts:['糖分攝取必要','However轉折','體重增加','情緒波動與專注力受損']},
+  {id:'r115-3',yr:'115真題-3',type:'new',tp:'生活健康',
+   en:"Many dietary supplements are promoted as having miraculous health benefits despite lacking scientific evidence. Instead of believing exaggerated marketing claims, smart consumers prioritize healthy eating habits.",
+   kw:[['dietary supplements','膳食補充品／保健食品'],['promoted as','被宣傳為'],['miraculous','神奇的'],['despite','儘管(轉折)'],['scientific evidence','科學證據'],['Instead of','而不是'],['exaggerated marketing claims','誇大的行銷宣稱'],['prioritize','優先重視']],
+   ch:"Many dietary supplements are promoted / as having miraculous health benefits / despite lacking scientific evidence. / Instead of believing exaggerated marketing claims, / smart consumers prioritize healthy eating habits.",
+   zh:"許多保健食品儘管缺乏科學證據，仍被宣傳具有神奇的健康功效。聰明的消費者不會相信誇大的行銷宣稱，而是優先重視健康的飲食習慣。",
+   pts:['保健食品神奇功效','缺乏科學證據','不信誇大行銷','優先健康飲食習慣']},
+  {id:'r115-4',yr:'115真題-4',type:'new',tp:'消費生活',
+   en:"Many people like to have some background music playing while they eat at home or when they dine at their favorite restaurants. Recent research indicates that both the type and loudness of music can noticeably influence the food choices we make.",
+   kw:[['background music','背景音樂'],['while','當…時'],['dine','用餐'],['recent research indicates','最近研究指出'],['loudness','音量'],['noticeably influence','顯著影響'],['food choices','食物選擇']],
+   ch:"Many people like to have some background music playing / while they eat at home / or when they dine at their favorite restaurants. / Recent research indicates / that both the type and loudness of music / can noticeably influence the food choices we make.",
+   zh:"許多人喜歡在家吃飯或在最喜歡的餐廳用餐時播放背景音樂。最近的研究指出，音樂的類型和音量都會顯著影響我們對食物的選擇。",
+   pts:['在家或餐廳配背景音樂','研究指出','音樂類型與音量','影響食物選擇']},
+  {id:'r115-5',yr:'115真題-5',type:'new',tp:'環保能源',
+   en:"Studies have found that indoor air quality is frequently worse than outdoor air, even for those living in highly polluted regions. This is caused by a range of factors, from cooking to cleaning activities. While poor indoor air quality is often associated with developing countries, it is actually an issue that affects people worldwide.",
+   kw:[['indoor air quality','室內空氣品質'],['frequently worse','往往更差'],['highly polluted regions','高度汙染地區'],['a range of factors','各種因素'],['While','雖然(轉折)'],['associated with','與…有關'],['developing countries','開發中國家'],['affects people worldwide','影響全球的人']],
+   ch:"Studies have found that indoor air quality / is frequently worse than outdoor air, / even for those living in highly polluted regions. / This is caused by a range of factors, / from cooking to cleaning activities. / While poor indoor air quality is often associated with developing countries, / it is actually an issue that affects people worldwide.",
+   zh:"研究發現，室內空氣品質往往比室外空氣更差，即使是住在高度汙染地區的人也是如此。這是由烹飪到清潔等各種因素造成的。雖然不良的室內空品常與開發中國家有關，但實際上它是一個影響全球民眾的問題。",
+   pts:['室內空品比室外差','烹飪到清潔等因素','開發中國家','影響全世界']},
+  {id:'r114-1',yr:'114真題-1',type:'new',tp:'職場商業',
+   en:"Some companies provide employees the opportunities for advanced studies, whether at home or abroad. They give compensation for the expenses.",
+   kw:[['provide employees','提供員工'],['opportunities','機會'],['advanced studies','進修／深造'],['whether...or...','無論…或…'],['at home or abroad','在國內或國外'],['compensation','補助／補償'],['expenses','費用']],
+   ch:"Some companies provide employees / the opportunities for advanced studies, / whether at home or abroad. / They give compensation for the expenses.",
+   zh:"有些公司會提供員工在國內或國外進修的機會，並補助相關費用。",
+   pts:['提供員工進修機會','國內或國外','補助費用']},
+  {id:'r114-2',yr:'114真題-2',type:'new',tp:'生活健康',
+   en:"Catching the influenza won't necessarily make you violently ill. If you are experiencing flu-like symptoms, such as fever, coughing and muscle or joint pains, go to a hospital immediately and get appropriate treatment from a doctor.",
+   kw:[['influenza','流行性感冒(流感)'],["won't necessarily",'不一定會'],['violently ill','病得很嚴重'],['flu-like symptoms','類流感症狀'],['fever / coughing','發燒／咳嗽'],['muscle or joint pains','肌肉或關節痠痛'],['appropriate treatment','適當治療']],
+   ch:"Catching the influenza / won't necessarily make you violently ill. / If you are experiencing flu-like symptoms, / such as fever, coughing and muscle or joint pains, / go to a hospital immediately / and get appropriate treatment from a doctor.",
+   zh:"感染流感不一定會讓你病得很嚴重。若你出現發燒、咳嗽、肌肉或關節痠痛等類流感症狀，請立即去醫院接受醫師適當治療。",
+   pts:['不一定會病得很重','發燒咳嗽肌肉關節痛','立即就醫接受適當治療']},
+  {id:'r114-3',yr:'114真題-3',type:'new',tp:'職場商業',
+   en:"In business meetings, it is essential to express disagreements respectfully and offer constructive suggestions to maintain a productive discussion.",
+   kw:[['business meetings','商業會議'],['essential','必要的／重要的'],['express disagreements','表達不同意見'],['respectfully','尊重地'],['constructive suggestions','建設性建議'],['maintain','維持'],['productive discussion','有成效的討論']],
+   ch:"In business meetings, / it is essential to express disagreements respectfully / and offer constructive suggestions / to maintain a productive discussion.",
+   zh:"在商業會議中，尊重地表達不同意見並提出建設性建議，對維持具成效的討論至關重要。",
+   pts:['商業會議中','尊重地表達不同意見','建設性建議','維持有成效討論']},
+  {id:'r114-4',yr:'114真題-4',type:'new',tp:'時事法規',
+   en:"According to food safety regulations, all packaged sugar products must be labeled with ingredient information, expiration dates, and storage instructions to ensure consumer safety.",
+   kw:[['According to','根據'],['food safety regulations','食品安全法規'],['packaged sugar products','包裝糖品'],['labeled with','標示有'],['ingredient information','成分資訊'],['expiration dates','有效日期'],['storage instructions','保存說明']],
+   ch:"According to food safety regulations, / all packaged sugar products must be labeled with / ingredient information, expiration dates, and storage instructions / to ensure consumer safety.",
+   zh:"根據食品安全法規，所有包裝糖品都必須標示成分資訊、有效日期及保存方式，以確保消費者安全。",
+   pts:['根據食安法規','包裝糖品必須標示','成分／效期／保存方式','確保消費者安全']},
+  {id:'r114-5',yr:'114真題-5',type:'new',tp:'時事法規',
+   en:"A tariff is a tax imposed by a government on goods imported from other countries. When a product enters a country's borders, the government requires this payment before it can be sold domestically. In simple terms, it is a tax on imported goods.",
+   kw:[['tariff','關稅'],['imposed by','由…徵收'],['imported goods','進口商品'],['borders','邊境／國境'],['requires this payment','要求繳納這筆費用'],['sold domestically','在國內銷售'],['In simple terms','簡單來說']],
+   ch:"A tariff is a tax imposed by a government / on goods imported from other countries. / When a product enters a country's borders, / the government requires this payment / before it can be sold domestically. / In simple terms, / it is a tax on imported goods.",
+   zh:"關稅是政府對其他國家進口商品徵收的稅。產品進入國境時，政府要求先繳交這筆稅款才能在國內銷售。簡單來說，就是進口貨物稅。",
+   pts:['關稅是政府對進口貨課稅','入關先繳才能國內賣','進口商品稅']},
+  {id:'r112-1',yr:'112真題-1',type:'new',tp:'職場商業',
+   en:"I always try to handle difficult communication with good manners, emphasizing the importance of politeness.",
+   kw:[['handle','處理'],['difficult communication','困難的溝通'],['good manners','良好禮貌／態度'],['emphasizing','強調'],['importance of politeness','禮貌的重要性']],
+   ch:"I always try to handle / difficult communication with good manners, / emphasizing the importance of politeness.",
+   zh:"我總是試著用良好的態度處理困難的溝通，並強調禮貌的重要性。",
+   pts:['處理困難溝通','良好態度／禮貌','強調禮貌的重要性']},
+  {id:'r112-2',yr:'112真題-2',type:'new',tp:'時事法規',
+   en:"The employees of this organization are trained to obey the guidelines and maintain a high standard of food safety throughout the production process.",
+   kw:[['employees','員工'],['organization','組織／機構'],['trained to','受訓去…'],['obey the guidelines','遵守規範／指引'],['high standard','高標準'],['food safety','食品安全'],['production process','生產過程']],
+   ch:"The employees of this organization are trained / to obey the guidelines / and maintain a high standard of food safety / throughout the production process.",
+   zh:"這個組織的員工都受過訓練，必須遵守規範並在整個生產過程中維持高標準的食品安全。",
+   pts:['員工受訓遵守規範','維持高標準食安','整個生產過程']},
+  {id:'r112-3',yr:'112真題-3',type:'new',tp:'環保能源',
+   en:"Circular economy is a system that focuses on reducing resource waste and environmental impact. It considers waste and used products as valuable resources rather than simply garbage. Products are designed and considered to be recyclable and reusable, effectively reducing the need for nature resources and seeking more eco-friendly methods of production.",
+   kw:[['Circular economy','循環經濟'],['reducing resource waste','減少資源浪費'],['environmental impact','環境衝擊'],['rather than','而不是'],['recyclable and reusable','可回收且可重複使用'],['nature resources','自然資源'],['eco-friendly','環保的']],
+   ch:"Circular economy is a system / that focuses on reducing resource waste and environmental impact. / It considers waste and used products as valuable resources / rather than simply garbage. / Products are designed to be recyclable and reusable, / effectively reducing the need for nature resources / and seeking more eco-friendly methods of production.",
+   zh:"循環經濟是一個著重於減少資源浪費與環境衝擊的系統。它將廢棄物與用過的產品視為寶貴資源，而不只是垃圾。產品設計成可回收及可重複使用，能有效降低對自然資源的需求，並尋求更環保的生產方式。",
+   pts:['循環經濟減少浪費與環境衝擊','廢棄物視為資源而非垃圾','可回收再利用、更環保生產']},
+  {id:'r112-4',yr:'112真題-4',type:'new',tp:'消費生活',
+   en:"A perfect gift shows how much you care for the receiver. A suitable gift that meets the needs can make the receiver even happier. Therefore, when picking a gift, you should think about what the person is likely to enjoy.",
+   kw:[['perfect gift','完美的禮物'],['care for','關心'],['receiver','收禮者'],['suitable','合適的'],['meets the needs','符合需求'],['Therefore','因此(轉折)'],['picking a gift','挑選禮物']],
+   ch:"A perfect gift shows how much you care for the receiver. / A suitable gift that meets the needs / can make the receiver even happier. / Therefore, when picking a gift, / you should think about what the person is likely to enjoy.",
+   zh:"一份完美的禮物能展現你對收禮者的關心，而符合需求的合適禮物會讓對方更開心。因此挑禮物時，應該想想對方可能喜歡什麼。",
+   pts:['展現關心','符合需求更開心','因此挑對方喜歡的']},
+  {id:'r112-5',yr:'112真題-5',type:'new',tp:'消費生活',
+   en:"Grocery shopping in the West is different from grocery shopping in the East. In the U.S. people buy most of their groceries at supermarkets and grocery stores. While in Asia, many people prefer traditional markets because of better prices and fresher produce.",
+   kw:[['grocery shopping','買菜／採購雜貨'],['different from','與…不同'],['supermarkets','超市'],['While','而／然而(對比)'],['traditional markets','傳統市場'],['better prices','更划算的價格'],['fresher produce','更新鮮的農產品']],
+   ch:"Grocery shopping in the West / is different from grocery shopping in the East. / In the U.S. people buy most of their groceries / at supermarkets and grocery stores. / While in Asia, many people prefer traditional markets / because of better prices and fresher produce.",
+   zh:"東西方的買菜方式有所不同。美國人大多在超市和雜貨店購買日常食材；而在亞洲，許多人偏好傳統市場，因為價格較便宜且農產品更新鮮。",
+   pts:['東西方買菜不同','美國去超市','亞洲偏好傳統市場（便宜新鮮）']},
+  {id:'r111-1',yr:'111產學真題-1',type:'new',tp:'消費生活',
+   en:"Attention: Due to system renewal, some services in the library will be temporarily unavailable from November 24 (Thu.) to December 7 (Wed.). Please see the table below for the changes. We truly apologize for any inconvenience.",
+   kw:[['Attention','注意／公告'],['Due to','由於／因為'],['system renewal','系統更新'],['temporarily unavailable','暫停服務／暫時無法使用'],['table below','下表'],['apologize for','為…致歉'],['inconvenience','不便']],
+   ch:"Attention: Due to system renewal, / some services in the library will be temporarily unavailable / from November 24 (Thu.) to December 7 (Wed.). / Please see the table below for the changes. / We truly apologize for any inconvenience.",
+   zh:"注意：由於系統更新，圖書館部分服務將於11月24日（週四）至12月7日（週三）暫停提供。異動詳情請見下表，造成不便敬請見諒。",
+   pts:['因系統更新','11/24至12/7部分服務暫停','請見下表並致歉']},
+  {id:'r111-2',yr:'111產學真題-2',type:'new',tp:'科技防詐',
+   en:"Keep your home computer in the common area where you can be present while your child is using it or spot-check what websites are browsed. And agree to time limits for using the Internet and all social media per day or per week.",
+   kw:[['common area','公共區域'],['be present','在場'],['spot-check','抽查'],['websites are browsed','瀏覽的網站'],['agree to','約定好'],['time limits','時間限制'],['social media','社群媒體']],
+   ch:"Keep your home computer in the common area / where you can be present while your child is using it / or spot-check what websites are browsed. / And agree to time limits / for using the Internet and all social media / per day or per week.",
+   zh:"把家裡電腦放在公共區域，這樣孩子使用時你可以在場或抽查瀏覽的網站；並約定好每天或每週使用網路及所有社群媒體的時間上限。",
+   pts:['電腦放公共區域','在場或抽查網站','約定上網與社群時間上限']},
+  {id:'r111-3',yr:'111產學真題-3',type:'new',tp:'時事法規',
+   en:"At least 125 people were killed and hundreds injured at a soccer game yesterday in Indonesia in one of the world's worst ever sports stadium disasters. Police used tear gas to put down a fan riot, causing a tragic crush among panicked spectators.",
+   kw:[['At least','至少'],['soccer game','足球賽'],['Indonesia','印尼'],['sports stadium disasters','體育場災難'],['tear gas','催淚瓦斯'],['put down a fan riot','鎮壓球迷暴動'],['tragic crush','慘烈的踩踏事件'],['panicked spectators','恐慌的觀眾']],
+   ch:"At least 125 people were killed and hundreds injured / at a soccer game yesterday in Indonesia / in one of the world's worst ever sports stadium disasters. / Police used tear gas to put down a fan riot, / causing a tragic crush among panicked spectators.",
+   zh:"印尼昨天一場足球賽發生全球史上最慘重的體育場災難之一，造成至少125人死亡、數百人受傷。警方施放催淚瓦斯鎮壓球迷暴動，導致恐慌的觀眾發生悲劇性的踩踏事故。",
+   pts:['印尼足球賽至少125死數百傷','史上最慘體育場災難','警方用催淚瓦斯致恐慌踩踏']},
+  {id:'r111-4',yr:'111產學真題-4',type:'new',tp:'環保能源',
+   en:"We have two major reasons to completely switch over to solar power: It's more economical in many cases, and definitely more sustainable than our dependence on traditional power plants that use resources like coal, which will eventually run out.",
+   kw:[['major reasons','主要原因'],['switch over to','完全轉向／改用'],['solar power','太陽能'],['economical','經濟實惠的'],['sustainable','永續的'],['dependence on','依賴'],['traditional power plants','傳統發電廠'],['coal','煤炭'],['run out','用盡']],
+   ch:"We have two major reasons / to completely switch over to solar power: / It's more economical in many cases, / and definitely more sustainable / than our dependence on traditional power plants / that use resources like coal, which will eventually run out.",
+   zh:"我們有兩個主要原因全面改用太陽能：在許多情況下它更經濟實惠，而且比起依賴使用最終會耗盡的煤炭等資源的傳統電廠，它絕對更具永續性。",
+   pts:['兩大原因轉向太陽能','更經濟與更永續','比依賴終將耗盡的燃煤電廠好']},
+  {id:'r111-5',yr:'111產學真題-5',type:'new',tp:'時事法規',
+   en:"In the U.S., inflation peaked at 9.1% in 2022, marking another 40-year high. The US Federal Reserve said they would not back down from the fight against inflation even though aggressive moves would inevitably bring pain to households and businesses nationwide. Inflation is squeezing household budgets, affecting consumer confidence and driving up the cost of living. Many consumers are tightening their purse strings in response to the rising cost of living.",
+   kw:[['inflation peaked at','通膨飆升至／達到高峰'],['Federal Reserve','聯準會'],['back down','退縮'],['aggressive moves','激進手段'],['inevitably','無可避免地'],['squeezing household budgets','壓縮家庭預算'],['driving up the cost of living','推升生活成本'],['tightening their purse strings','勒緊荷包／縮減開支']],
+   ch:"In the U.S., inflation peaked at 9.1% in 2022, / marking another 40-year high. / The US Federal Reserve said they would not back down / from the fight against inflation / even though aggressive moves would inevitably bring pain / to households and businesses nationwide. / Inflation is squeezing household budgets, / affecting consumer confidence and driving up the cost of living. / Many consumers are tightening their purse strings / in response to the rising cost of living.",
+   zh:"美國通膨率在2022年達到9.1%的高峰，再創40年新高。美國聯準會表示不會在對抗通膨的行動中退縮，儘管激進措施無可避免地會給全美家庭和企業帶來痛苦。通膨正壓縮家庭預算、影響消費信心並推高生活成本，許多消費者因此縮緊荷包以因應上漲的開銷。",
+   pts:['通膨9.1%創40年新高','聯準會不退縮抗通膨','壓縮預算推升生活成本','消費者縮緊荷包']},
+  {id:'r110-1',yr:'110舊制真題',type:'old',tp:'消費生活',
+   en:"Renting out your home can be a great way to generate some extra income. But you may be wondering, can I rent my home if I have a mortgage? Renting out a house with a mortgage requires some extra planning to ensure you aren't breaking any laws.",
+   kw:[['renting out','出租'],['generate extra income','創造額外收入'],['wondering','想知道'],['mortgage','房屋貸款(房貸)'],['requires extra planning','需要額外規劃'],['breaking any laws','違法']],
+   ch:"Renting out your home / can be a great way to generate some extra income. / But you may be wondering, / can I rent my home if I have a mortgage? / Renting out a house with a mortgage / requires some extra planning / to ensure you aren't breaking any laws.",
+   zh:"出租房子可能是賺取額外收入的好方法。但你可能會想：如果我有房貸，可以出租房子嗎？出租有房貸的房子需要額外規劃，以確保沒有違反任何法律。",
+   pts:['出租賺額外收入','有房貸能否出租','需規劃確保不違法']},
+  {id:'r109-1',yr:'109舊制真題',type:'old',tp:'生活健康',
+   en:'When the word "mother" comes to mind, we tend to refer to our own moms. Nevertheless, animals of all shapes and sizes have mothers, too. Not all mothers in the animal world take care of babies in the same way as we humans do. Each species has its own unique approach.',
+   kw:[['comes to mind','浮現腦海'],['tend to','傾向於'],['Nevertheless','然而／儘管如此'],['of all shapes and sizes','各式各樣／大小不同'],['species','物種'],['unique approach','獨特的方式']],
+   ch:'When the word "mother" comes to mind, / we tend to refer to our own moms. / Nevertheless, animals of all shapes and sizes have mothers, too. / Not all mothers in the animal world / take care of babies in the same way as we humans do. / Each species has its own unique approach.',
+   zh:"當腦海浮現「母親」這個詞時，我們往往想到自己的媽媽。然而，各式各樣的動物也都有媽媽。動物界的母親並不都像人類一樣照顧寶寶，每個物種都有自己獨特的方式。",
+   pts:['想到自己媽媽','動物也有媽媽','照顧方式不同、各有獨特作法']},
+  {id:'r108-1',yr:'108舊制真題',type:'old',tp:'環保能源',
+   en:"The problem of plastic waste is a global concern. One statistic states that nearly one million plastic bottles are sold every minute. Carrying our own water bottles is a solution, but with drinking fountains few and far between in our cities, where can we refill them?",
+   kw:[['plastic waste','塑膠廢棄物'],['global concern','全球關注的議題'],['statistic','統計數據'],['nearly one million','近一百萬'],['solution','解決辦法'],['drinking fountains','飲水機'],['few and far between','少之又少／很稀少'],['refill','補水／重新裝滿']],
+   ch:"The problem of plastic waste is a global concern. / One statistic states that / nearly one million plastic bottles are sold every minute. / Carrying our own water bottles is a solution, / but with drinking fountains few and far between in our cities, / where can we refill them?",
+   zh:"塑膠廢棄物是全球關注的問題。一項統計顯示每分鐘賣出近一百萬個寶特瓶。自備水壺是個解決辦法，但城市裡的飲水機少之又少，我們該去哪裡裝水呢？",
+   pts:['塑膠廢棄物全球關注','每分鐘賣近百萬寶特瓶','自備水壺但飲水機太少']}
+];
+
+// 47 compact simulation items (parsed to full objects) -> Total 70
+const SIM_RAW = [
+  ['s01','環保能源','To reduce carbon emissions, many state-owned enterprises are investing in solar power and other renewable energy sources.','reduce carbon emissions:減少碳排放|state-owned enterprises:國營事業|renewable energy:再生能源','為了減少碳排放，許多國營事業正投資太陽能及其他再生能源。'],
+  ['s02','環保能源','Instead of throwing away agricultural waste, modern factories can turn it into organic fertilizer or green electricity.','Instead of:而不是|agricultural waste:農業廢棄物|organic fertilizer:有機肥|green electricity:綠電','現代工廠不再丟棄農業廢棄物，而是將它轉化為有機肥料或綠電。'],
+  ['s03','職場商業','Workplace safety should always be the top priority. Wearing protective gear and following SOPs can prevent serious accidents.','top priority:首要優先|protective gear:防護裝備|prevent accidents:預防意外','職場安全永遠應是首要考量。穿戴防護裝備並遵守標準作業程序能預防嚴重意外。'],
+  ['s04','消費生活','Historic sugar factories in Taiwan have been transformed into cultural parks where visitors can ride old trains and eat ice cream.','transformed into:轉型為|cultural parks:文化園區|visitors:遊客','台灣歷史悠久的糖廠已轉型為文化園區，遊客可以搭乘懷舊小火車並吃冰。'],
+  ['s05','生活健康','A balanced diet combined with regular exercise is the key to good health. However, busy workers often rely on fast food.','balanced diet:均衡飲食|regular exercise:規律運動|However:然而|rely on:依賴','均衡飲食加上規律運動是健康的關鍵。然而忙碌的上班族常依賴速食。'],
+  ['s06','時事法規','By scanning a QR code on the package, consumers can easily check production records and verify food quality.','scanning:掃描|consumers:消費者|production records:生產履歷|verify:確認','透過掃描包裝上的QR code，消費者可以輕鬆查詢生產履歷並確認食品品質。'],
+  ['s07','科技防詐','Never click on unknown links in text messages claiming you won a prize or owe unpaid fees.','unknown links:不明連結|claiming:聲稱|unpaid fees:未繳費用','切勿點擊簡訊中聲稱你中獎或有未繳費用的不明連結。'],
+  ['s08','環保能源','Turning off unused lights and setting air conditioners to a comfortable temperature help save energy and lower electricity bills.','unused lights:不用的燈|air conditioners:冷氣|save energy:節能|electricity bills:電費','關掉不用的電燈並將冷氣設在舒適溫度，有助於節能並降低電費。'],
+  ['s09','生活健康','Drinking enough water every day helps your body stay hydrated and improves your focus at work or school.','stay hydrated:保持水分充足|improves focus:提升專注力','每天喝足夠的水有助於身體保持水分並提升工作或學習的專注力。'],
+  ['s10','科技防詐','Before transferring money to anyone online, always double-check their identity through an official phone number.','transferring money:轉帳|double-check:再次確認|official:官方的','在網路上匯款給任何人之前，務必透過官方電話再次確認對方身分。'],
+  ['s11','環保能源','Using reusable shopping bags instead of plastic bags is a simple way to protect marine life from pollution.','reusable shopping bags:環保購物袋|instead of:而不是|marine life:海洋生物','使用環保購物袋取代塑膠袋，是保護海洋生物免受汙染的簡單方法。'],
+  ['s12','職場商業','Regular maintenance of machines reduces the risk of sudden breakdowns and extends the life of factory equipment.','maintenance:保養維護|breakdowns:故障|extends the life:延長壽命','定期保養機器能降低突發故障的風險，並延長工廠設備的使用壽命。'],
+  ['s13','生活健康','Getting at least seven hours of sleep each night allows the brain to recover and strengthens the immune system.','at least:至少|recover:恢復|immune system:免疫系統','每晚至少睡七小時可以讓大腦恢復並增強免疫系統。'],
+  ['s14','消費生活','Comparing prices at different stores before making a big purchase can help families save a lot of money.','Comparing prices:比價|big purchase:大額採購|save money:省錢','在大額採購前先在不同商店比價，能幫家庭省下不少錢。'],
+  ['s15','時事法規','Workers must report any safety hazards to their supervisors immediately so that repairs can be made in time.','report:回報|safety hazards:安全隱患|supervisors:主管|in time:及時','員工發現任何安全隱患都必須立即回報主管，以便及時進行修繕。'],
+  ['s16','科技防詐','Strong passwords that mix letters, numbers, and symbols make it much harder for hackers to steal your accounts.','Strong passwords:強密碼|symbols:符號|hackers:駭客|steal accounts:盜取帳號','結合字母、數字和符號的強密碼能讓駭客更難盜取你的帳號。'],
+  ['s17','環保能源','Public transportation uses far less energy per passenger than private cars and helps reduce traffic jams in big cities.','Public transportation:大眾運輸|passenger:乘客|traffic jams:交通堵塞','大眾運輸每位乘客消耗的能源遠低於私家車，也有助於減少大城市的塞車。'],
+  ['s18','職場商業','Good teamwork means listening to your colleagues and sharing responsibilities fairly to finish projects on schedule.','teamwork:團隊合作|colleagues:同事|responsibilities:責任|on schedule:如期','良好的團隊合作代表傾聽同事意見，並公平分擔責任以如期完成專案。'],
+  ['s19','生活健康','Washing your hands thoroughly with soap for twenty seconds is one of the best ways to avoid catching a cold.','thoroughly:徹底地|soap:肥皂|avoid:避免|catching a cold:感冒','用肥皂徹底洗手二十秒，是避免感冒最好的方法之一。'],
+  ['s20','消費生活','Reading product reviews from verified buyers helps shoppers avoid wasting money on poor-quality items online.','product reviews:商品評價|verified buyers:已驗證買家|poor-quality:品質差','閱讀已驗證買家的商品評價，有助於網購時避免浪費錢買到劣質品。'],
+  ['s21','時事法規','Companies are required by law to treat wastewater properly before releasing it into local rivers.','required by law:依法規定|wastewater:廢水|properly:妥善地','公司依法必須將廢水妥善處理後，才能排放到當地河川。'],
+  ['s22','環保能源','Planting more trees in urban areas not only provides shade in summer but also absorbs harmful carbon dioxide.','urban areas:市區|shade:樹蔭|absorbs:吸收|carbon dioxide:二氧化碳','在市區多種樹不僅夏天能提供樹蔭，還能吸收有害的二氧化碳。'],
+  ['s23','科技防詐','Artificial intelligence can automate boring tasks, allowing human workers to focus on creative and complex work.','Artificial intelligence:人工智慧|automate:自動化|creative:具創意的','人工智慧能將枯燥的任務自動化，讓員工專注在更有創意與複雜的工作。'],
+  ['s24','生活健康','Limiting salty and fried foods can lower the risk of heart disease and help maintain healthy blood pressure.','Limiting:限制|fried foods:油炸食物|heart disease:心臟病|blood pressure:血壓','減少攝取過鹹與油炸食物能降低心臟病風險，並維持健康血壓。'],
+  ['s25','消費生活','Choosing local seasonal fruits is usually fresher, cheaper, and better for the environment than buying imported ones.','seasonal fruits:當季水果|imported:進口的','選擇在地當季水果通常比買進口水果更新鮮、便宜且更環保。'],
+  ['s26','職場商業','Clear communication between departments prevents misunderstandings and makes the entire company run more smoothly.','departments:部門|misunderstandings:誤會|smoothly:順暢地','部門之間清晰的溝通能避免誤會，讓整間公司運作更順暢。'],
+  ['s27','時事法規','All drivers must fasten their seatbelts and avoid using mobile phones while operating a vehicle on public roads.','fasten seatbelts:繫安全帶|operating a vehicle:駕駛車輛','所有駕駛人在道路上開車時都必須繫上安全帶，並避免使用手機。'],
+  ['s28','環保能源','Recycling aluminum cans saves a huge amount of electricity compared with making new cans from raw materials.','aluminum cans:鋁罐|compared with:與…相比|raw materials:原料','與用原料製造新罐子相比，回收鋁罐能節省大量電力。'],
+  ['s29','科技防詐','Never share your one-time password with anyone, even if the caller claims to be from a bank or government agency.','one-time password:一次性密碼(OTP)|caller:來電者|government agency:政府機關','切勿將一次性密碼告訴任何人，即使對方自稱來自銀行或政府機關。'],
+  ['s30','生活健康','Taking a short walk after dinner helps improve digestion and can make it easier to fall asleep at night.','digestion:消化|fall asleep:入睡','晚餐後散步一小段路有助於消化，也能讓晚上更容易入睡。'],
+  ['s31','消費生活','Before signing any rental contract, tenants should read all terms carefully to understand their rights and duties.','rental contract:租賃合約|tenants:房客|terms:條款|rights and duties:權利與義務','簽署任何租賃合約前，房客應仔細閱讀所有條款以了解自身權利與義務。'],
+  ['s32','職場商業','Learning new skills keeps employees competitive in a fast-changing job market and opens doors to better positions.','competitive:具競爭力的|fast-changing:快速變化的|positions:職位','學習新技能能讓員工在快速變化的職場保持競爭力，並獲得更好的職位機會。'],
+  ['s33','環保能源','Droughts caused by climate change are reminding us that clean fresh water is a limited resource we must cherish.','Droughts:乾旱|climate change:氣候變遷|limited resource:有限資源|cherish:珍惜','氣候變遷引發的乾旱提醒我們，乾淨的淡水是必須珍惜的有限資源。'],
+  ['s34','科技防詐','Always keep your smartphone operating system updated to patch security holes and protect your personal data.','operating system:作業系統|security holes:安全漏洞|personal data:個人資料','務必保持智慧型手機作業系統更新，以修補安全漏洞並保護個人資料。'],
+  ['s35','生活健康','Regular health checkups help doctors detect serious illnesses early, when treatments are usually more effective.','health checkups:健康檢查|detect:偵測／發現|effective:有效的','定期健康檢查有助於醫師及早發現嚴重疾病，此時治療通常更有效。'],
+  ['s36','時事法規','Stores are encouraged to offer discounts to customers who bring their own cups to reduce single-use waste.','discounts:折扣|customers:顧客|single-use waste:一次性廢棄物','政府鼓勵商店提供折扣給自備杯子的顧客，以減少一次性垃圾。'],
+  ['s37','消費生活','Online shopping is very convenient, but delivery delays and incorrect sizes remain common complaints from buyers.','convenient:方便的|delivery delays:配送延遲|complaints:抱怨','網路購物非常方便，但配送延遲和尺寸不符仍是買家常見的抱怨。'],
+  ['s38','職場商業','Arrive on time for job interviews and dress neatly to make a positive first impression on the hiring manager.','Arrive on time:準時抵達|job interviews:面試|first impression:第一印象','面試時準時抵達且穿著整潔，能給面試主管留下正面的第一印象。'],
+  ['s39','環保能源','Installing solar panels on factory rooftops allows businesses to generate clean electricity and reduce carbon footprints.','solar panels:太陽能板|rooftops:屋頂|carbon footprints:碳足跡','在工廠屋頂安裝太陽能板能讓企業自發綠電並減少碳足跡。'],
+  ['s40','科技防詐','Fake shopping websites often lure victims with prices that seem too good to be true and disappear after payment.','Fake:假的|lure victims:誘騙受害者|too good to be true:好得令人難以置信','假購物網站常以低到不合理的價格誘騙受害者，並在收款後消失。'],
+  ['s41','生活健康','Mental health is just as important as physical health. Talking to friends or professionals can help relieve heavy stress.','Mental health:心理健康|physical health:身體健康|relieve stress:紓解壓力','心理健康和身體健康一樣重要。找朋友或專業人員聊聊有助於紓解沉重壓力。'],
+  ['s42','消費生活','Keeping track of daily expenses in a notebook or app makes it much easier to stick to a monthly budget.','Keeping track of:記錄|daily expenses:日常開支|monthly budget:每月預算','用筆記本或App記錄日常開支，能讓人更容易守住每月預算。'],
+  ['s43','時事法規','Food factories must store raw ingredients at proper temperatures to prevent bacteria from growing quickly.','raw ingredients:原料食材|proper temperatures:適當溫度|bacteria:細菌','食品工廠必須在適當溫度下保存原料，以防止細菌快速滋生。'],
+  ['s44','職場商業','When a mistake happens at work, admitting it honestly and fixing it quickly is better than hiding the problem.','admitting:承認|honestly:誠實地|hiding:隱瞞','工作出錯時，誠實承認並迅速補救，比隱瞞問題更好。'],
+  ['s45','環保能源','Food waste in landfills produces harmful gases. Ordering only what you can finish helps protect our planet.','Food waste:食物浪費／廚餘|landfills:掩埋場|harmful gases:有害氣體','掩埋場裡的廚餘會產生有害氣體。只點吃得完的份量有助保護地球。'],
+  ['s46','科技防詐','Free public Wi-Fi is convenient, but you should avoid checking your bank account while connected to an unsecured network.','unsecured network:不安全的網路|bank account:銀行帳戶','免費公共Wi-Fi很方便，但連線到不安全網路時應避免登入銀行帳戶。'],
+  ['s47','消費生活','Learning basic home repair skills saves both time and money, and gives you a strong sense of achievement.','basic home repair:基本居家修繕|sense of achievement:成就感','學習基本的居家修繕技能能省時省錢，還會帶來滿滿的成就感。']
+];
+
+const TRANS_ALL = [
+  ...TRANS_REAL,
+  ...SIM_RAW.map(([id,tp,en,kwStr,zh]) => ({
+    id, yr:`模擬題 ${id.slice(1)}`, type:'sim', tp, en,
+    kw: kwStr.split('|').map(x => x.split(':')),
+    ch: en.replace(/, /g,' / , ').replace(/\. /g,'. / '),
+    zh,
+    pts: kwStr.split('|').map(x => x.split(':')[1])
+  }))
+];
+
+// =========================================================================
+// 2. OFFICIAL DOCUMENT BANK (4 真題 + 8 模擬 = 12 題)
+// =========================================================================
+const DOC_ALL = [
+  {id:'d115',yr:'115真題',rel:'平行函',title:'歡慶台糖80週年——台糖花蓮旅館同響應活動',
+   agency:'台灣糖業股份有限公司花東區處',addr:'97642花蓮縣光復鄉大進村糖廠街19號',handler:'唐開勝組長',tel:'03-8704125',email:'nice@taisugar.com.tw',
+   to:'全國各國營事業、公務機關及各級公立學校',sal:'貴機關（學校）',wish:'請 查照',
+   prompt:'台糖花蓮旅館經交通部觀光署評鑑為三星級旅館，位處花蓮縣光復鄉，鄰近光復火車站、大農大富平地森林園區及光復馬太鞍濕地等生態景點，配合振興花蓮當地觀光，115年度提供軍警公教及國營事業人員住宿優惠，慶祝台糖80週年。\n請代花東區處唐開勝組長草擬函，發文至全國國營事業、公務機關及各級公立學校宣傳。\n• 適用對象（生日當月）：台糖員工、國營事業、軍警公教及經濟部所屬人員\n• 平日住房：台糖員工5折；其餘適用人員52折\n• 注意事項：出示員工證及身分證；限平日適用、不與其他優惠併用；即日起至115年12月31日止\n• 訂房專線：03-8705881、03-8702881；地址：97642花蓮縣光復鄉大進村糖廠街19號',
+   checks:['抬頭：台灣糖業股份有限公司花東區處 函','聯絡欄：地址、唐開勝組長、03-8704125、信箱','平行文：「貴機關（學校）」、「請 查照」（空一格）','三星級旅館與鄰近三景點（光復火車站/大農大富/馬太鞍）','生日當月：台糖5折、軍警公教國營52折','雙證件、限平日不併用、至115/12/31止','訂房專線 03-8705881、03-8702881'],
+   sample:`　　　　　台灣糖業股份有限公司花東區處 函\n\n地址：97642花蓮縣光復鄉大進村糖廠街19號\n承辦人：唐開勝組長\n電話：03-8704125\n電子信箱：nice@taisugar.com.tw\n\n受文者：如行文單位\n發文日期：中華民國115年○月○日\n發文字號：台糖東○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：本公司花東區處為響應台糖80週年及振興花蓮當地觀光，推出「歡慶台糖80週年——台糖花蓮旅館同響應活動」，敬請 貴機關（學校）協助宣傳，並鼓勵所屬人員踴躍前往旅遊或差旅住宿，請 查照。\n\n說明：\n　一、本公司台糖花蓮旅館經交通部觀光署評鑑為三星級旅館，位處花蓮縣光復鄉，鄰近光復火車站、大農大富平地森林園區及光復馬太鞍濕地等生態景點。\n　二、旨揭優惠活動資訊摘要如下：\n　　(一)適用對象：凡於生日當月之台糖員工，以及國營事業、軍警公教及經濟部所屬人員。\n　　(二)優惠內容（平日住房房價）：台糖員工5折；國營事業、軍警公教及經濟部所屬人員52折。\n　　(三)注意事項：須出示員工證及身分證；本優惠限平日適用，無法與其他優惠併用。\n　　(四)活動期限：即日起至115年12月31日止。\n　三、訂房專線：03-8705881、03-8702881（地址：97642花蓮縣光復鄉大進村糖廠街19號）。\n\n正本：全國各國營事業、公務機關及各級公立學校\n副本：本公司花東區處`},
+  {id:'d114',yr:'114真題',rel:'平行函',title:'2025台糖公益路跑活動宣傳',
+   agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'行政處張小虎組長',tel:'06-1234567',email:'tiger@taisugar.com.tw',
+   to:'臺南市各大學、高級中等學校、國民中學及國民小學',sal:'貴校',wish:'請 查照',
+   prompt:'請代台灣糖業股份有限公司業務承辦人行政處張小虎組長草擬一份函，發文至臺南市各級學校（大學、高中職、國中、國小），協助宣傳「2025台糖公益路跑」，鼓勵教職員工、學生及家長報名。\n• 時間地點：114年11月29日於臺南市新化區虎頭埤風景區\n• 特色公益：親子專組及60歲以上長青跑者專屬獎勵；每人捐50元等值台糖物資給財團法人伊甸社會福利基金會\n• 參賽組別：21K半馬、11K健康、3K休閒\n• 完賽禮：紀念上衣、速乾毛巾、完賽獎牌、200元台糖產品折扣優惠券\n• 報名：即日起至114年10月28日，官網 https://www.taisugar.com.tw',
+   checks:['抬頭：台灣糖業股份有限公司 函','行政處張小虎組長、06-1234567、tiger@taisugar.com.tw','平行文：「貴校」、「請 查照」（空一格）','114/11/29、新化區虎頭埤風景區','親子/60歲以上獎勵＋捐50元物資給伊甸基金會','21K/11K/3K、紀念衣/毛巾/獎牌/200元折價券','至114/10/28止、官網網址'],
+   sample:`　　　　　台灣糖業股份有限公司 函\n\n地址：臺南市東區生產路68號\n承辦人：行政處張小虎組長\n電話：06-1234567\n電子信箱：tiger@taisugar.com.tw\n\n受文者：如行文單位\n發文日期：中華民國114年○月○日\n發文字號：台糖行○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：本公司訂於114年11月29日舉辦「2025台糖公益路跑」，敬請 貴校協助宣傳並鼓勵教職員工、學生及家長踴躍報名參加，請 查照。\n\n說明：\n　一、旨揭活動結合運動與公益，規劃親子同樂專組，並針對親子組隊及60歲以上長青跑者設立專屬獎勵；另本公司將為每位參加者捐出50元等值台糖物資予財團法人伊甸社會福利基金會。\n　二、活動資訊摘要如下：\n　　(一)時間及地點：114年11月29日於臺南市新化區虎頭埤風景區。\n　　(二)參賽組別：21公里半馬組、11公里健康組及3公里休閒組。\n　　(三)參與禮遇：每位參與者可獲紀念上衣、速乾毛巾、完賽獎牌及台糖產品折扣優惠券200元。\n　　(四)報名日期及方式：即日起至114年10月28日止，請至台糖公司官方網站（https://www.taisugar.com.tw）報名。\n\n正本：臺南市各大學、高級中等學校、國民中學及國民小學\n副本：本公司行政處`},
+  {id:'d112',yr:'112真題',rel:'平行函轉知',title:'「台糖文旅護照」活動函轉推廣',
+   agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'鄭小君',tel:'06-○○○○○○○',email:'service@taisugar.com.tw',
+   to:'全國各直轄市及縣（市）政府',sal:'貴府',wish:'請 查照轉知',
+   prompt:'請代業務承辦人鄭小君草擬一份函，發文至全國各直轄市及縣（市）政府，請函轉所屬國民中、小學協助宣傳「台糖文旅護照」活動，並踴躍納入校外教學活動。\n• 112年10月推出，設計採五分車、冰品等元素與紅、黃、藍三色、童趣插圖\n• 展示13處糖業文化園區及旅宿據點特色，含「小學糖」與「小食糖」知識分享\n• 發放地點：花蓮觀光糖廠、台糖台北會館、台糖長榮酒店(臺南)、柳營尖山埤渡假村、池上牧野渡假村、月眉觀光糖廠、南靖休閒廣場及橋頭糖業博物館台糖展售中心等\n• 參與方式：達成指定消費任務及集章\n• 官網：https://www.taisugar.com.tw',
+   checks:['平行文轉知：發文至「各直轄市及縣（市）政府」','稱謂「貴府」，期望語「請 查照（轉知）」','請函轉所屬國民中、小學並納入校外教學','112年10月、五分車冰品、紅黃藍、童趣插圖','13處園區旅宿、「小學糖」與「小食糖」','發放據點清單與消費集章任務','官網網址'],
+   sample:`　　　　　台灣糖業股份有限公司 函\n\n地址：臺南市東區生產路68號\n承辦人：鄭小君\n電話：06-○○○○○○○\n電子信箱：service@taisugar.com.tw\n\n受文者：如行文單位\n發文日期：中華民國112年○月○日\n發文字號：台糖○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：本公司推出「台糖文旅護照」活動，敬請 貴府惠予函轉所屬國民中、小學協助宣傳，並踴躍納入校外教學活動，請 查照。\n\n說明：\n　一、本公司為推廣與保存糖業文化資產，特於112年10月推出「台糖文旅護照」，以五分車、冰品等經典元素搭配紅、黃、藍三色及童趣插圖設計，展示轄下13處糖業文化園區及旅宿據點特色，並收錄「小學糖」與「小食糖」等知識內容。\n　二、旨揭護照發放地點包括花蓮觀光糖廠、台糖台北會館、台糖長榮酒店(臺南)、柳營尖山埤渡假村、池上牧野渡假村、月眉觀光糖廠、南靖休閒廣場及橋頭糖業博物館台糖展售中心等處。\n　三、民眾只需於上述指定地點達成消費任務及集章即可參與，活動詳情請參閱官網：https://www.taisugar.com.tw。\n\n正本：全國各直轄市及縣（市）政府\n副本：本公司業務承辦單位`},
+  {id:'d111',yr:'111產學真題',rel:'內部下行函',title:'修正「台灣糖業公司因應COVID-19防疫管理指引」',
+   agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'葉小君',tel:'06-○○○○○○○',email:'service@taisugar.com.tw',
+   to:'本公司下轄各單位',sal:'各單位',wish:'請 查照辦理（或 希照辦）',
+   prompt:'⚠️ 本題為「內部下行函」！發文對象是台糖下轄各單位，稱謂不可寫「貴校」，期望語改用「請 照辦 / 希照辦 / 請 查照轉行」。\n依衛生福利部111年10月28日來函，修正「台灣糖業公司因應COVID-19防疫管理指引」：\n• 原措施：鼓勵完整接種3劑疫苗、進入場域前量測體溫、定期清消\n• 新增修正：(一)刪除所有進出入人員旅遊史、確診病例接觸史，仍鼓勵下載使用「臺灣社交距離APP」；(二)與確診者（快篩陽性個案）於確診前20日內曾摘下口罩共同活動15分鐘以上之人員，快篩陰性始可上班，有症狀儘速就醫\n• 視疫情發展及中央流行疫情指揮中心規定滾動式修正。',
+   checks:['下行函特徵：正本為「本公司下轄各單位」','下行期望語：「請 查照辦理」或「希照辦」（不可寫請鑒核）','引據衛福部111年10月28日來函','原措施：3劑疫苗、量體溫、定期清消','修正(一)：刪旅遊史/接觸史、鼓勵臺灣社交距離APP','修正(二)：確診前20日內脫罩15分以上快篩陰性上班','視疫情及指揮中心規定滾動修正'],
+   sample:`　　　　　台灣糖業股份有限公司 函\n\n地址：臺南市東區生產路68號\n承辦人：葉小君\n電話：06-○○○○○○○\n電子信箱：service@taisugar.com.tw\n\n受文者：本公司下轄各單位\n發文日期：中華民國111年○月○日\n發文字號：台糖○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：檢送修正之「台灣糖業公司因應COVID-19防疫管理指引」一份，請 查照辦理。\n\n說明：\n　一、依據衛生福利部111年10月28日來函辦理。\n　二、除原訂鼓勵員工完整接種3劑疫苗、落實進入工作場域前量測體溫及環境定期清消外，另修正規範以下二項措施：\n　　(一)刪除本公司所有進出入人員之旅遊史、確診病例接觸史，惟仍鼓勵下載及使用「臺灣社交距離APP」，以科技輔助記錄接觸史。\n　　(二)與確診者（即快篩陽性個案）於確診前20日內曾摘下口罩共同活動15分鐘以上之人員，快篩陰性始可上班，如有症狀應儘速就醫。\n　三、本公司仍將視疫情發展及中央流行疫情指揮中心規定，滾動式修正本指引。\n\n正本：本公司下轄各單位\n副本：本公司相關業務處室`},
+  {id:'ds1',yr:'模擬-1',rel:'平行函',title:'台糖安心豚春季優惠推廣',agency:'台灣糖業股份有限公司商品行銷事業部',addr:'臺南市東區生產路68號',handler:'林建宏課長',tel:'06-3378888',email:'sales@taisugar.com.tw',to:'經濟部所屬各國營事業',sal:'貴單位',wish:'請 查照',prompt:'宣傳「116年台糖安心豚春季展售優惠」，期間116年4月10日至25日，地點為全臺蜜鄰超市，安心豚冷凍肉品88折，憑員工證加贈小包裝紅糖1包，客服0800-026-168。',checks:['平行文稱謂「貴單位」','期望語「請 查照」','日期與地點完整','88折與贈品條件','客服專線'],sample:`台灣糖業股份有限公司商品行銷事業部 函\n\n主旨：本公司訂於116年4月10日至25日舉辦「116年台糖安心豚春季展售優惠」，敬請 貴單位協助宣傳並鼓勵員工採購，請 查照。\n\n說明：\n　一、活動地點：全臺台糖蜜鄰超市。\n　二、優惠內容：安心豚冷凍肉品88折，憑員工證加贈小包裝紅糖1包。\n　三、客服專線：0800-026-168。\n\n正本：經濟部所屬各國營事業`},
+  {id:'ds2',yr:'模擬-2',rel:'平行函轉知',title:'環境教育園區校外教學推廣',agency:'台灣糖業股份有限公司雲嘉區處',addr:'雲林縣虎尾鎮中山路2號',handler:'陳美玲專員',tel:'05-6321540',email:'edu@taisugar.com.tw',to:'雲林縣及嘉義縣政府',sal:'貴府',wish:'請 查照',prompt:'函請雲林及嘉義縣政府轉知所屬國中小學推廣「台糖循環經濟生態園區環境教育參訪」，116年3至11月週二至週五開放，20人以上免導覽費，五分車體驗票每人50元，需於前14日預約。',checks:['平行函轉知「貴府」','轉知所屬國中小','開放時間與優惠','前14日預約'],sample:`台灣糖業股份有限公司雲嘉區處 函\n\n主旨：本公司辦理「台糖循環經濟生態園區環境教育參訪」，敬請 貴府函轉所屬國民中小學踴躍安排校外教學，請 查照。\n\n說明：\n　一、開放期間：116年3月至11月每週二至週五。\n　二、優惠內容：20人以上免導覽費，五分車體驗票每人50元。\n　三、請於參訪前14日完成預約（電話：05-6321540）。\n\n正本：雲林縣政府、嘉義縣政府`},
+  {id:'ds3',yr:'模擬-3',rel:'內部下行函',title:'加強暑期職場安全衛生通報',agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'職安處王大明',tel:'06-3378111',email:'safe@taisugar.com.tw',to:'本公司各區處及事業部',sal:'各單位',wish:'請 查照辦理',prompt:'內部下行函：因應夏季高溫，通令各區處落實熱危害預防，每日10時至15時視氣溫調整戶外作業時間、備妥飲水與電解質、落實巡檢並於每月5日前回報執行紀錄。',checks:['下行函「各單位」','期望語「請 查照辦理」','高溫時段調整作業','飲水電解質與每月5日前回報'],sample:`台灣糖業股份有限公司 函\n\n主旨：因應夏季高溫，請各單位切實落實熱危害預防及職場安全衛生措施，請 查照辦理。\n\n說明：\n　一、每日上午10時至下午3時請視氣溫適度調整戶外作業時間。\n　二、作業現場應備妥充足飲水及電解質補給品。\n　三、請於每月5日前將執行檢核紀錄彙報本公司職安處。\n\n正本：本公司各區處及事業部`},
+  {id:'ds4',yr:'模擬-4',rel:'平行函',title:'邀約參加百年糖廠音樂市集',agency:'台灣糖業股份有限公司中彰區處',addr:'臺中市后里區甲后路二段',handler:'黃小華',tel:'04-25561100',email:'park@taisugar.com.tw',to:'臺中市各觀光協會及大專院校',sal:'貴單位（校）',wish:'請 查照',prompt:'邀請臺中各觀光協會及大專院校協助宣傳「116年糖廠草地音樂市集」，116年5月17日舉辦，免費入場，現場有在地農產市集與老照片特展。',checks:['平行函稱謂與請 查照','日期地點免費入場','農產市集與老照片特展'],sample:`台灣糖業股份有限公司中彰區處 函\n\n主旨：本公司訂於116年5月17日舉辦「116年糖廠草地音樂市集」，敬請 貴單位（校）協助宣傳，請 查照。\n\n說明：\n　一、活動免費入場，現場規劃音樂演出、在地農產市集及百年糖業老照片特展。\n　二、歡迎踴躍前往共襄盛舉。\n\n正本：臺中市各觀光協會及大專院校`},
+  {id:'ds5',yr:'模擬-5',rel:'平行函',title:'推廣循環經濟資源回收活動',agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'環保處李志豪',tel:'06-3378222',email:'eco@taisugar.com.tw',to:'各縣市環保局及社區發展協會',sal:'貴局（會）',wish:'請 查照',prompt:'宣傳「回收空瓶換台糖好禮」活動，116年6月1日至30日，民眾持10個乾淨寶特瓶至指定台糖門市即可兌換小包裝黑糖1包（限量1000份）。',checks:['平行函稱謂','活動期限6/1-6/30','10個空瓶換黑糖限量1000份'],sample:`台灣糖業股份有限公司 函\n\n主旨：本公司辦理「回收空瓶換台糖好禮」環保活動，敬請 貴局（會）協助宣導，請 查照。\n\n說明：\n　一、期間：116年6月1日至6月30日。\n　二、方式：持10個清潔寶特瓶至指定門市即可兌換小包裝黑糖1包（限量1,000份，換完為止）。\n\n正本：各縣市環保局、各社區發展協會`},
+  {id:'ds6',yr:'模擬-6',rel:'內部下行函',title:'包裝食品標示法規自主檢核通知',agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'品保處周怡君',tel:'06-3378333',email:'qa@taisugar.com.tw',to:'本公司各食品生產工廠',sal:'各廠',wish:'請 照辦',prompt:'內部下行函：配合食安法規查核，要求各廠確認所有包裝糖品皆正確標示成分、有效日期、營養標示及保存方式，並於116年4月30日前提交自主檢核表。',checks:['下行函「各廠」「請 照辦」','成分/效期/營養/保存標示','4/30前繳交檢核表'],sample:`台灣糖業股份有限公司 函\n\n主旨：為強化食品安全管理，請各廠針對所有包裝產品完成標示自主檢核，並於116年4月30日前回報，請 照辦。\n\n說明：\n　一、檢核重點包含成分資訊、有效日期、營養標示及保存方式。\n　二、如有標示未盡完善處，應立即停售改善。\n\n正本：本公司各食品生產工廠`},
+  {id:'ds7',yr:'模擬-7',rel:'平行函',title:'台糖長榮酒店冬季旅遊專案宣傳',agency:'台灣糖業股份有限公司休憩事業部',addr:'臺南市東區中華東路三段',handler:'吳佩珊',tel:'06-2899988',email:'hotel@taisugar.com.tw',to:'全國公務機關及公營事業單位',sal:'貴機關（單位）',wish:'請 查照',prompt:'宣傳台糖長榮酒店「冬季暖心住宿專案」，116年11月1日至117年2月28日止，軍警公教憑證享平日住房優惠及早餐買一送一。',checks:['平行函稱謂','期限116/11/1-117/2/28','憑證平日優惠與早餐買一送一'],sample:`台灣糖業股份有限公司休憩事業部 函\n\n主旨：檢送台糖長榮酒店「冬季暖心住宿專案」優惠資訊，敬請 貴機關（單位）協助轉知所屬員工，請 查照。\n\n說明：\n　一、期間：116年11月1日至117年2月28日止。\n　二、對象：軍警公教及國營事業人員憑員工證享平日優惠及早餐買一送一。\n\n正本：全國公務機關及公營事業單位`},
+  {id:'ds8',yr:'模擬-8',rel:'內部下行函',title:'宣導防範網路釣魚簡訊詐騙',agency:'台灣糖業股份有限公司',addr:'臺南市東區生產路68號',handler:'資安室張偉哲',tel:'06-3378999',email:'sec@taisugar.com.tw',to:'本公司全體同仁及各區處',sal:'各單位',wish:'請 查照轉知',prompt:'內部下行函：近期釣魚簡訊與假冒公務信件頻傳，要求各單位宣導同仁切勿點擊不明連結、不可輸入個人帳密，如遇可疑信件立即通報資安室。',checks:['下行函「各單位」','勿點不明連結與勿填帳密','通報資安室'],sample:`台灣糖業股份有限公司 函\n\n主旨：近期網路釣魚簡訊頻傳，請各單位加強宣導同仁提高警覺，請 查照轉知。\n\n說明：\n　一、切勿點擊不明簡訊或信件中之連結，亦不可任意輸入帳號密碼。\n　二、若接獲可疑公務訊息，請立即向本公司資安室通報查證。\n\n正本：本公司全體同仁及各區處`}
+];
+
+// =========================================================================
+// 3. DOC FORMAT QUIZ (25 題選擇題)
+// =========================================================================
+const DOC_QUIZ = [
+  ['台糖發函給「全國各級學校」宣傳活動，屬於哪一種公文？期望語用什麼？',['上行文／請 鑒核','平行文／請 查照','下行文／希 照辦','平行文／請 核示'],1,'對外部學校或他機關屬「平行文」，用「請 查照」。'],
+  ['111年台糖發函給「本公司下轄各單位」修正防疫指引，這是哪一種行文關係？',['上行文','平行文','下行文','書函'],2,'總公司對下轄各單位屬於「內部下行函」！'],
+  ['寫「內部下行函」給下轄各單位時，期望語何者最適當？',['請 鑒核','請 察核','請 查照辦理（或 請 照辦／希照辦）','敬請 鈞鑒'],2,'下行函常用「請 照辦」、「希照辦」或「請 查照辦理」。'],
+  ['平行函主旨結尾寫「請 查照」時，正確格式為？',['不空格：請查照。','「請」與「查照」間空一格：請 查照。','「請」前面空三格','查照中間空格'],1,'挪抬表敬意，「請」與「查照」之間空一格。'],
+  ['平行函稱呼「臺南市各級學校」時應用？',['鈞校','貴校','該校','敝校'],1,'平行機關學校一律用「貴」（貴校、貴機關、貴府）。'],
+  ['下行函稱呼「本公司下轄各單位」時應用？',['鈞單位','貴單位','各單位（或直接稱其單位名）','大單位'],2,'下行文不可用「鈞」或過度客氣，直接寫「各單位」。'],
+  ['對「上級機關」（如經濟部）的上行函，期望語應寫？',['請 查照','希照辦','請 鑒核','如擬'],2,'上對下才用希照辦，下對上（上行文）用「請 鑒核」。'],
+  ['112年台糖發函給「各直轄市及縣市政府」請其函轉國中小學，這屬於？',['上行文','平行函轉知','下行命令','簽'],1,'台糖與縣市政府無隸屬關係，屬平行函請對方「函轉」。'],
+  ['公文「發文日期」應如何書寫？',['2027年3月6日','中華民國116年3月6日','116/03/06','民國一ㄧ六年'],1,'正式公文一律使用「中華民國○○○年○月○日」。'],
+  ['正本對象太多（例如全國公務機關及各級學校），上方「受文者」欄應寫？',['全部重抄一次','留白','如行文單位','全國民眾'],2,'上方寫「如行文單位」，完整名單放在文末「正本：」。'],
+  ['公文「主旨」段的核心寫作原則是？',['塞滿全部電話網址折扣','一句話講明目的、事件與期望語，細節丟去說明','分一、二、三條列','不寫期望語'],1,'主旨貴在簡明扼要，一句話解決！'],
+  ['公文「說明」段正確的條列層級順序為？',['1. → (1) → 一、','一、 → (一) → 1. → (1)','① → ② → ③','A. → 1. → -'],1,'公文標準順序：一、→ (一) → 1. → (1)。'],
+  ['「說明」段裡要再提到主旨說的活動，最專業的詞是？',['上述那個活動','旨揭活動','這場活動','本案該活動'],1,'「旨揭」＝主旨所揭露的，標準公文高分字。'],
+  ['題目沒有要求保密與急件時，「速別」欄應填？',['最速件','普通件','速件','一般'],1,'一般宣傳或行政函速別填「普通件」。'],
+  ['題目沒提密等時，「密等及解密條件或保密期限」欄位應？',['整行刪掉','保留欄位名稱並留白','寫「機密」','寫「無」'],1,'保留欄位標題、內容留白最標準。'],
+  ['「函」標題寫完後，地址、承辦人、電話、信箱應放在？',['受文者上方聯絡欄','文末副本下方','主旨段第一句','不用寫'],0,'放在標題下方、受文者上方的標準聯絡欄。'],
+  ['公文中稱呼自己公司（台糖）時最常用？',['敝司','本公司','吾公司','這家公司'],1,'公司行文一律自稱「本公司」。'],
+  ['主旨已經寫出「附件」名稱時，上方「附件：」欄位要？',['寫「無」','寫明附件名稱與數量（如：如主旨）','寫「空白」','刪掉這欄'],1,'有附件要填寫「如主旨」或實際附件名稱。'],
+  ['文末「副本：」的作用是？',['抄送給需要知悉或留存的相關單位','寫給自己的備忘錄','貼上活動網址','不用寫'],0,'副本用於抄送相關處室或承辦單位備查。'],
+  ['下列哪一項最符合「上行文」稱謂？',['貴部','鈞部','各部','本部'],1,'對上級機關稱「鈞部／鈞長」。'],
+  ['題目要求「請學校鼓勵學生家長參加」，這句話應該放在？',['附件','主旨（簡短帶出）與說明','副本','速別'],1,'主旨明確點出期望對方協助的動作。'],
+  ['若要寫出「依衛生福利部111年10月28日來函辦理」，這句最適合放在？',['主旨第一句','說明一、','副本','發文字號'],1,'法令依據與來函通常放在「說明一、」開頭。'],
+  ['下列哪組「期望語」搭配完全正確？',['上行文：請 照辦','平行文：請 查照','下行文：請 鑒核','平行文：希照辦'],1,'平行文固定配「請 查照」。'],
+  ['撰寫「函」時，如果沒有特別需要，通常不需要哪一段？',['主旨','說明','辦法','受文者'],2,'多數台糖宣傳函與一般修正指引只需「主旨、說明」兩段即可。'],
+  ['公文批改時，最容易無緣無故被扣大分的致命傷是？',['字有一點醜','漏掉題目給的日期/電話/條件或搞錯行文對象稱謂','發文字號用○○代替','寫普通件'],1,'閱卷老師拿題目條件打勾，漏條件＋錯稱謂最傷分數！']
+];
+
+// =========================================================================
+// 4. 200 VOCABULARY FLASHCARDS (6 Categories)
+// Format: catIndex|en|pos|zh|tip
+// 0:真題高頻必背 1:高頻轉折連接詞 2:健康飲食與醫療 3:環保能源與時事 4:職場商業與法規 5:日常消費與社會
+// =========================================================================
+const VCATS = ['真題高頻必背','高頻轉折連接詞','健康飲食與醫療','環保能源與時事','職場商業與法規','日常消費與社會'];
+const VOCAB_RAW = [
+  // 0: 真題高頻必背 (40)
+  '0|online scams|n.|網路詐騙|115真題-1核心字','0|financial losses|n.|財務損失|115真題-1','0|amount to|phr.|高達；總計達|115真題-1','0|fall victim to|phr.|成為…受害者|115真題-1',
+  '0|sugar intake|n.|糖分攝取|115真題-2','0|weight gain|n.|體重增加|115真題-2','0|trigger|v.|引發；觸發|115真題-2','0|mood swings|n.|情緒波動|115真題-2',
+  '0|impair|v.|損害；削弱|115真題-2','0|concentration|n.|專注力|115真題-2','0|dietary supplements|n.|保健食品；膳食補充品|115真題-3','0|miraculous|adj.|神奇的|115真題-3',
+  '0|exaggerated|adj.|誇大的|115真題-3','0|prioritize|v.|優先重視|115真題-3','0|loudness|n.|音量；響度|115真題-4','0|noticeably|adv.|顯著地|115真題-4',
+  '0|indoor air quality|n.|室內空氣品質|115真題-5','0|polluted regions|n.|受汙染地區|115真題-5','0|developing countries|n.|開發中國家|115真題-5','0|advanced studies|n.|進修；深造|114真題-1',
+  '0|compensation|n.|補助；補償|114真題-1','0|influenza|n.|流感|114真題-2','0|symptoms|n.|症狀|114真題-2','0|appropriate treatment|n.|適當治療|114真題-2',
+  '0|disagreements|n.|不同意見；分歧|114真題-3','0|constructive|adj.|有建設性的|114真題-3','0|productive|adj.|具成效的|114真題-3','0|regulations|n.|法規；規定|114真題-4',
+  '0|ingredient|n.|成分|114真題-4','0|expiration date|n.|有效日期|114真題-4','0|storage instructions|n.|保存說明|114真題-4','0|tariff|n.|關稅|114真題-5',
+  '0|impose|v.|課徵；徵收|114真題-5','0|domestically|adv.|在國內|114真題-5','0|circular economy|n.|循環經濟|112真題-3','0|eco-friendly|adj.|環保的|112真題-3',
+  '0|inflation|n.|通貨膨脹|111真題-5','0|tighten purse strings|phr.|縮緊荷包|111真題-5','0|mortgage|n.|房貸|110真題','0|plastic waste|n.|塑膠廢棄物|108真題',
+  // 1: 高頻轉折連接詞 (30)
+  '1|However|adv.|然而；但是|看到就切句反轉','1|Despite|prep.|儘管；雖然|後接名詞/V-ing','1|Instead of|prep.|而不是；與其|前面捨棄後面保留','1|While|conj.|雖然；當…時|句首常翻雖然',
+  '1|According to|prep.|根據|法規研究起手式','1|In simple terms|phr.|簡單來說|後面是白話總結','1|Therefore|adv.|因此；所以|表結論','1|Nevertheless|adv.|然而；儘管如此|109真題出現',
+  '1|Although|conj.|雖然|引導讓步子句','1|Because of|prep.|因為；由於|後接名詞','1|Due to|prep.|由於|111真題公告常用','1|Even though|conj.|即使；儘管|111真題出現',
+  '1|Rather than|conj.|而不是|表取捨','1|Whether...or...|conj.|無論…或…|114真題出現','1|Such as|prep.|例如|後接例子','1|For example|phr.|例如|舉例說明',
+  '1|Moreover|adv.|此外；而且|補充加分論點','1|In addition|phr.|此外|同等於Moreover','1|As a result|phr.|結果；因此|表因果','1|Otherwise|adv.|否則|後接負面結果',
+  '1|Unless|conj.|除非|條件句','1|Until|conj.|直到|時間詞','1|Meanwhile|adv.|同時；與此同時|對比兩件事','1|Especially|adv.|尤其是|強調重點',
+  '1|Actually|adv.|實際上；事實上|115真題出現','1|Frequently|adv.|經常地|115真題出現','1|Temporarily|adv.|暫時地|111真題出現','1|Eventually|adv.|最終地|111真題出現',
+  '1|Inevitably|adv.|無可避免地|111真題出現','1|Completely|adv.|完全地|111真題出現',
+  // 2: 健康飲食與醫療 (32)
+  '2|balanced diet|n.|均衡飲食|健康核心詞','2|nutrients|n.|營養素|nutrition家族','2|regular exercise|n.|規律運動|健康常客','2|immune system|n.|免疫系統|免疫力',
+  '2|blood pressure|n.|血壓|健康檢查常見','2|heart disease|n.|心臟病|飲食健康類','2|fever|n.|發燒|114真題症狀','2|coughing|n.|咳嗽|114真題症狀',
+  '2|muscle pain|n.|肌肉痠痛|114真題','2|joint pain|n.|關節痛|114真題','2|digestion|n.|消化|腸胃健康','2|hydrated|adj.|水分充足的|喝水主題',
+  '2|mental health|n.|心理健康|對應physical','2|physical health|n.|身體健康|對應mental','2|relieve stress|phr.|紓解壓力|常見搭配','2|health checkup|n.|健康檢查|預防醫學',
+  '2|bacteria|n.|細菌|食安衛生','2|fried food|n.|油炸食品|飲食警告','2|fast food|n.|速食|常見對比詞','2|disease|n.|疾病|通用醫療字',
+  '2|illness|n.|生病；疾病|114真題出現','2|hospital|n.|醫院|基礎必認','2|doctor|n.|醫師|基礎必認','2|medicine|n.|藥物；醫學|基礎必認',
+  '2|vaccine|n.|疫苗|公文也出現','2|infection|n.|感染|防疫字','2|recover|v.|康復；恢復|健康動詞','2|avoid|v.|避免|常接V-ing',
+  '2|prevent|v.|預防|prevent+病','2|healthy habit|n.|健康習慣|115真題變體','2|obesity|n.|肥胖|飲食類高頻','2|calories|n.|卡路里；熱量|食品標示',
+  // 3: 環保能源與時事 (34)
+  '3|carbon emission|n.|碳排放|淨零碳排必備','3|solar power|n.|太陽能|111真題出現','3|renewable energy|n.|再生能源|綠能必背','3|sustainable|adj.|永續的|111真題出現',
+  '3|green electricity|n.|綠電|能源轉型','3|agricultural waste|n.|農業廢棄物|台糖特色','3|organic fertilizer|n.|有機肥料|台糖特色','3|recycle|v.|回收再利用|環保核心字',
+  '3|reusable|adj.|可重複使用的|112真題出現','3|recyclable|adj.|可回收的|112真題出現','3|pollution|n.|汙染|名詞形','3|environment|n.|環境|高頻必背',
+  '3|environmental impact|n.|環境衝擊|112真題出現','3|climate change|n.|氣候變遷|全球議題','3|drought|n.|乾旱|水資源議題','3|wastewater|n.|廢水|工業環保',
+  '3|carbon footprint|n.|碳足跡|減碳常見','3|landfill|n.|垃圾掩埋場|廚餘議題','3|energy saving|n.|節約能源|節能減碳','3|electricity bill|n.|電費帳單|日常節電',
+  '3|power plant|n.|發電廠|111真題出現','3|coal|n.|煤炭|111真題出現','3|run out|phr.|用盡；耗盡|111真題出現','3|natural resource|n.|自然資源|112真題變體',
+  '3|global concern|n.|全球關注議題|108真題出現','3|drinking fountain|n.|飲水機|108真題出現','3|refill|v.|補水；再裝滿|108真題出現','3|marine life|n.|海洋生物|海洋環保',
+  '3|single-use|adj.|一次性的|一次性塑膠','3|shade|n.|樹蔭|種樹主題','3|absorb|v.|吸收|吸收二氧化碳','3|carbon dioxide|n.|二氧化碳|CO2英文',
+  '3|public transport|n.|大眾運輸|減碳交通','3|traffic jam|n.|交通堵塞|塞車',
+  // 4: 職場商業與法規 (34)
+  '4|employee|n.|員工|114/112真題','4|employer|n.|雇主；老闆|er結尾是給薪的','4|state-owned|adj.|國營的|國營事業','4|enterprise|n.|企業|SOE=國營事業',
+  '4|organization|n.|組織；機構|112真題出現','4|guideline|n.|指引；規範|112真題出現','4|obey|v.|遵守|112真題出現','4|maintain|v.|維持；維護|114/112真題',
+  '4|standard|n.|標準|112真題出現','4|production process|n.|生產過程|112真題出現','4|workplace safety|n.|職場安全|工安核心字','4|top priority|n.|首要任務|高頻片語',
+  '4|protective gear|n.|防護裝備|工安裝備','4|accident|n.|意外；事故|工安事件','4|maintenance|n.|保養維護|機械電機通用','4|breakdown|n.|故障；停機|設備維護',
+  '4|supervisor|n.|主管|回報對象','4|hazard|n.|危害；隱患|safety hazard','4|department|n.|部門|公司架構','4|colleague|n.|同事|職場關係',
+  '4|teamwork|n.|團隊合作|面試職場','4|responsibility|n.|責任|share resp.','4|on schedule|phr.|如期|準時完成','4|interview|n.|面試|求職字',
+  '4|competitive|adj.|具競爭力的|職場能力','4|position|n.|職位|job position','4|admit|v.|承認|職場態度','4|handle|v.|處理|112真題出現',
+  '4|politeness|n.|禮貌|112真題出現','4|good manners|n.|良好態度|112真題出現','4|imported goods|n.|進口商品|114真題出現','4|border|n.|邊境；國境|114真題出現',
+  '4|tax|n.|稅|114真題出現','4|requirement|n.|要求；規定|法規常用',
+  // 5: 日常消費與社會 (30)
+  '5|consumer|n.|消費者|115/114真題','5|smart consumer|n.|聰明消費者|115真題','5|marketing|n.|行銷|115真題','5|claim|n./v.|宣稱；聲稱|115真題',
+  '5|grocery|n.|雜貨；食材|112真題出現','5|traditional market|n.|傳統市場|112真題出現','5|supermarket|n.|超市|112真題出現','5|fresher produce|n.|更新鮮農產品|112真題出現',
+  '5|discount|n.|折扣|消費優惠','5|customer|n.|顧客|商店服務','5|complaint|n.|抱怨；客訴|消費糾紛','5|review|n.|評價|網購評論',
+  '5|convenient|adj.|方便的|生活高頻','5|delivery|n.|配送；寄送|網購物流','5|expense|n.|開支；費用|114真題出現','5|budget|n.|預算|111真題出現',
+  '5|extra income|n.|額外收入|110真題出現','5|rent out|phr.|出租|110真題出現','5|break the law|phr.|違法|110真題出現','5|tenant|n.|房客|租屋主題',
+  '5|contract|n.|合約|簽約主題','5|unknown link|n.|不明連結|防詐必備','5|transfer money|phr.|轉帳匯款|防詐必備','5|password|n.|密碼|資安防詐',
+  '5|hacker|n.|駭客|資安防詐','5|fake website|n.|假網站|網購防詐','5|personal data|n.|個人資料|個資保護','5|apologize|v.|道歉|111真題出現',
+  '5|inconvenience|n.|不便|111真題出現','5|cultural park|n.|文化園區|台糖觀光'
+];
+const VOCAB_ALL = VOCAB_RAW.map((r,i) => {
+  const [c,en,pos,zh,tip] = r.split('|');
+  return {id:'v'+(i+1),cat:VCATS[+c],en,pos,zh,tip};
+});
+
+// =========================================================================
+// 5. STATE & LOCALSTORAGE
+// =========================================================================
+const KEY = 'taisugar_prep_v2';
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const daysLeft = () => Math.max(0, Math.ceil((new Date('2027-03-06T00:00:00+08:00') - new Date()) / 86400000));
+
+function defaultState() {
+  return {
+    streak: 0, lastDay: null, daily: null,
+    tDone: [], tRev: [], vDone: [], vRev: [],
+    dQuizDone: [], dChecked: {}, customT: [], customD: []
+  };
+}
+let S = (() => {
+  try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+  catch { return defaultState(); }
+})();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); document.getElementById('streak-badge').textContent = `${S.streak} 天`; }
+  catch { toast('儲存空間不足，請匯出備份', 'err'); }
+}
+const allT = () => [...S.customT, ...TRANS_ALL];
+const allD = () => [...S.customD, ...DOC_ALL];
+
+function ensureDaily(force=false) {
+  const t = todayStr();
+  if (!force && S.daily && S.daily.date === t) return;
+  const poolT = allT().filter(x => !S.tDone.includes(x.id));
+  const tId = (poolT.length ? poolT : allT())[Math.floor(Math.random() * (poolT.length || allT().length))].id;
+  const poolV = VOCAB_ALL.filter(x => !S.vDone.includes(x.id));
+  const vIds = [...(poolV.length>=10?poolV:VOCAB_ALL)].sort(()=>Math.random()-0.5).slice(0,10).map(x=>x.id);
+  S.daily = { date:t, tId, vIds, doneT:false, doneV:0, doneD:false };
+  save();
+}
+function checkStreak() {
+  const d = S.daily;
+  if (d && d.doneT && d.doneV>=10 && d.doneD && S.lastDay !== d.date) {
+    const y = new Date(); y.setDate(y.getDate()-1);
+    const ys = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    S.streak = (S.lastDay === ys) ? S.streak + 1 : 1;
+    S.lastDay = d.date;
+    save();
+    toast(`今日任務全達標！連續打卡 ${S.streak} 天`, 'ok');
+  }
+}
+
+// =========================================================================
+// 6. GEMINI API HELPER
+// =========================================================================
+const apiKey = "";
+async function callGemini(sys, user, schema) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  const body = {
+    contents: [{ parts: [{ text: user }] }],
+    systemInstruction: { parts: [{ text: sys }] },
+    generationConfig: { responseMimeType: "application/json", responseSchema: schema }
+  };
+  for (const d of [0, 1000, 2000]) {
+    if (d) await new Promise(r => setTimeout(r, d));
+    try {
+      const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      return JSON.parse(j.candidates[0].content.parts[0].text);
+    } catch (e) { if (d === 2000) throw e; }
+  }
+}
+
+// =========================================================================
+// 7. UI HELPERS & NAVIGATION
+// =========================================================================
+let tab = 'home';
+let tFilter = '全部', tTopic = '全部', tIdx = 0, tShowKw = false, tShowZh = false, tInput = '', tAi = null, tAiLoad = false;
+let dSub = 'write', dSel = 'd115', dInput = '', dShowSample = false, dAi = null, dAiLoad = false, qIdx = 0, qPick = null;
+let vCat = '全部', vDailyOnly = false, vUnmOnly = false, vIdx = 0, vFlip = false, vOrder = [];
+
+const NAV = [
+  ['home','今日衝刺','layout-dashboard'],
+  ['trans','英翻中70','languages'],
+  ['doc','公文&快刷','file-pen-line'],
+  ['vocab','單字卡200','layers'],
+  ['manage','擴充備份','folder-plus']
+];
+
+function toast(msg, type='info') {
+  const c = { ok:'bg-brand-600 text-white', err:'bg-red-600 text-white', warn:'bg-accent-600 text-white', info:'bg-slate-800 text-white' };
+  const el = document.createElement('div');
+  el.className = `${c[type]||c.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto`;
+  el.textContent = msg;
+  document.getElementById('toast-box').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+function askConfirm(title, msg, onOk) {
+  const m = document.getElementById('modal');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').textContent = msg;
+  m.classList.remove('hidden'); m.classList.add('flex');
+  document.getElementById('modal-cancel').onclick = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+  document.getElementById('modal-ok').onclick = () => { m.classList.add('hidden'); m.classList.remove('flex'); onOk(); };
+}
+function go(id) { tab = id; renderNav(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function renderNav() {
+  document.getElementById('desktop-nav').innerHTML = NAV.map(([id,lbl,ic]) => `
+    <button onclick="go('${id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${tab===id?'bg-brand-50 text-brand-700':'text-slate-600 hover:bg-slate-100'}">
+      <i data-lucide="${ic}" class="w-4 h-4"></i>${lbl}
+    </button>`).join('');
+  document.getElementById('mobile-nav').innerHTML = NAV.map(([id,lbl,ic]) => `
+    <button onclick="go('${id}')" class="flex flex-col items-center justify-center gap-1 ${tab===id?'text-brand-600 font-bold':'text-slate-400'}">
+      <i data-lucide="${ic}" class="w-5 h-5"></i><span class="text-[10px]">${lbl}</span>
+    </button>`).join('');
+  lucide.createIcons();
+}
+
+// =========================================================================
+// 8. TAB 1: 今日衝刺
+// =========================================================================
+function viewHome() {
+  ensureDaily();
+  const d = S.daily;
+  const pct = Math.round(((d.doneT?1:0) + (Math.min(10,d.doneV)/10) + (d.doneD?1:0)) / 3 * 100);
+  const tPct = Math.round((S.tDone.length / allT().length) * 100);
+  const vPct = Math.round((S.vDone.length / VOCAB_ALL.length) * 100);
+  const qPct = Math.round((S.dQuizDone.length / DOC_QUIZ.length) * 100);
+
+  return `
+  <div class="space-y-4">
+    <div class="bg-brand-700 text-white rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-medium text-emerald-100 mb-1">目標：116年度台糖新進工員（2027-03-06 筆試）</div>
+        <h2 class="text-3xl font-extrabold">倒數 <span class="text-amber-300">${daysLeft()}</span> 天</h2>
+        <p class="text-xs text-emerald-100 mt-1.5">不留白、每天穩穩執行 15 分鐘。靠公文拿分、靠英文拼關鍵字。</p>
+      </div>
+      <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3.5 text-center text-xs shrink-0">
+        <div class="px-2"><div class="text-emerald-100">連續打卡</div><div class="text-xl font-bold text-amber-300">${S.streak}</div></div>
+        <div class="w-px h-7 bg-white/20"></div>
+        <div class="px-2"><div class="text-emerald-100">英翻中進度</div><div class="text-xl font-bold">${S.tDone.length}/${allT().length}</div></div>
+        <div class="w-px h-7 bg-white/20"></div>
+        <div class="px-2"><div class="text-emerald-100">已熟單字</div><div class="text-xl font-bold">${S.vDone.length}/200</div></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">今日 15 分鐘任務打卡（${pct}%）</h3>
+        <button onclick="ensureDaily(true);render();" class="text-xs text-slate-500 hover:text-brand-600 flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>換一組
+        </button>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div class="h-2.5 bg-brand-600 transition-all" style="width:${pct}%"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div onclick="jumpDailyT()" class="cursor-pointer rounded-2xl p-4 border ${d.doneT?'bg-brand-50 border-brand-200':'bg-slate-50 border-slate-200 hover:border-brand-500'}">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="font-bold text-sm text-slate-800">1. 英翻中 1 題</span>
+            <span class="text-xs font-bold ${d.doneT?'text-brand-700':'text-slate-500'}">${d.doneT?'已完成':'0/1'}</span>
+          </div>
+          <p class="text-xs text-slate-500">使用三段式輔助，先試翻再對關鍵字。</p>
+        </div>
+        <div onclick="jumpDailyV()" class="cursor-pointer rounded-2xl p-4 border ${d.doneV>=10?'bg-brand-50 border-brand-200':'bg-slate-50 border-slate-200 hover:border-brand-500'}">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="font-bold text-sm text-slate-800">2. 單字卡 10 張</span>
+            <span class="text-xs font-bold ${d.doneV>=10?'text-brand-700':'text-slate-500'}">${Math.min(10,d.doneV)}/10</span>
+          </div>
+          <p class="text-xs text-slate-500">優先鎖定真題高頻與轉折連接詞。</p>
+        </div>
+        <div onclick="dSub='quiz';go('doc')" class="cursor-pointer rounded-2xl p-4 border ${d.doneD?'bg-brand-50 border-brand-200':'bg-slate-50 border-slate-200 hover:border-brand-500'}">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="font-bold text-sm text-slate-800">3. 公文快刷／實戰</span>
+            <span class="text-xs font-bold ${d.doneD?'text-brand-700':'text-slate-500'}">${d.doneD?'已完成':'0/1'}</span>
+          </div>
+          <p class="text-xs text-slate-500">釐清平行函 vs 下行函差異，避免扣分。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+        <h3 class="font-bold text-slate-800 text-sm">題庫完成度統計</h3>
+        ${[
+          ['英翻中（70題：23真題+47模擬）', tPct, `${S.tDone.length}/${allT().length}`],
+          ['救命單字卡（200張）', vPct, `${S.vDone.length}/200`],
+          ['公文防呆快刷（25題）', qPct, `${S.dQuizDone.length}/25`]
+        ].map(([l,p,txt]) => `
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-600 font-medium">${l}</span><span class="font-bold text-slate-800">${txt}</span></div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-2 bg-brand-600" style="width:${p}%"></div></div>
+          </div>`).join('')}
+      </div>
+      <div class="bg-slate-800 text-slate-100 rounded-2xl p-5 space-y-2 text-xs leading-relaxed">
+        <div class="font-bold text-amber-300 text-sm flex items-center gap-1.5"><i data-lucide="database" class="w-4 h-4"></i>v2 題庫規格總覽</div>
+        <p>• 歷屆英翻中真題：<strong>23 題</strong>（115/114/112/111產學/110/109/108）</p>
+        <p>• 高頻仿台糖模擬英翻中：<strong>47 題</strong>（合計 70 題）</p>
+        <p>• 公文實戰題庫：<strong>12 題</strong>（4 真題含 111 下行函＋8 模擬）</p>
+        <p>• 公文格式防呆快刷：<strong>25 題</strong>（強化平行 vs 下行）</p>
+        <p>• 救命單字卡：<strong>200 張</strong>（依 6 大主題分類）</p>
+      </div>
+    </div>
+  </div>`;
+}
+function jumpDailyT() {
+  tFilter='全部'; tTopic='全部';
+  const idx = allT().findIndex(x=>x.id===S.daily.tId);
+  tIdx = idx>=0?idx:0; tShowKw=false; tShowZh=false; tInput=''; tAi=null;
+  go('trans');
+}
+function jumpDailyV() {
+  vCat='全部'; vDailyOnly=true; vUnmOnly=false; vOrder=[...S.daily.vIds]; vIdx=0; vFlip=false;
+  go('vocab');
+}
+
+// =========================================================================
+// 9. TAB 2: 英翻中訓練
+// =========================================================================
+function filteredT() {
+  return allT().filter(x => {
+    if (tFilter==='真題（新制111-115）' && x.type!=='new') return false;
+    if (tFilter==='真題（舊制108-110）' && x.type!=='old') return false;
+    if (tFilter==='模擬題' && x.type!=='sim') return false;
+    if (tFilter==='未完成' && S.tDone.includes(x.id)) return false;
+    if (tFilter==='需複習' && !S.tRev.includes(x.id)) return false;
+    if (tTopic!=='全部' && x.tp!==tTopic) return false;
+    return true;
+  });
+}
+function viewTrans() {
+  const list = filteredT();
+  if (tIdx >= list.length) tIdx = 0;
+  const x = list[tIdx];
+  const fs = ['全部','真題（新制111-115）','真題（舊制108-110）','模擬題','未完成','需複習'];
+  const tps = ['全部','生活健康','環保能源','職場商業','科技防詐','消費生活','時事法規'];
+  return `
+  <div class="space-y-4">
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      ${fs.map(f=>`<button onclick="tFilter='${f}';tIdx=0;resetT();render();" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold ${tFilter===f?'bg-brand-600 text-white':'bg-white border border-slate-200 text-slate-600'}">${f}</button>`).join('')}
+    </div>
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <span class="text-xs text-slate-400 shrink-0">主題：</span>
+      ${tps.map(t=>`<button onclick="tTopic='${t}';tIdx=0;resetT();render();" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-medium ${tTopic===t?'bg-slate-800 text-white':'bg-white border border-slate-200 text-slate-600'}">${t}</button>`).join('')}
+    </div>
+
+    ${!x ? `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-sm text-slate-500">這個篩選條件目前沒有題目，請切換篩選。</div>` : `
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${x.type==='sim'?'bg-slate-100 text-slate-700':'bg-brand-50 text-brand-700 border border-brand-200'}">${x.yr}</span>
+          <span class="px-2 py-0.5 rounded-lg text-xs bg-accent-50 text-accent-600 font-medium">${x.tp}</span>
+          <span class="text-xs text-slate-400">第 ${tIdx+1} / ${list.length} 題</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="speak(\`${x.en.replace(/`/g,'')}\`)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+          <button onclick="tIdx=(tIdx-1+${list.length})%${list.length};resetT();render();" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <button onclick="tIdx=(tIdx+1)%${list.length};resetT();render();" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <!-- Stage 1 -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div class="text-[11px] font-bold text-slate-400 mb-1">第 1 段｜純英文原句</div>
+        <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">${x.en}</p>
+      </div>
+
+      <textarea rows="3" oninput="tInput=this.value" placeholder="在這裡先試著拼出中文意思（看不懂的字用猜的，別留白）..." class="w-full rounded-2xl border border-slate-300 focus:border-brand-600 p-3.5 text-sm outline-none">${tInput}</textarea>
+
+      <!-- Rescue Controls -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="tShowKw=!tShowKw;render();" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${tShowKw?'bg-amber-50 border-amber-300 text-amber-800':'bg-white border-slate-200 text-slate-700'}">
+          第 2 段｜${tShowKw?'隱藏':'顯示'}關鍵字提示
+        </button>
+        <button onclick="tShowZh=!tShowZh;render();" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${tShowZh?'bg-brand-50 border-brand-300 text-brand-800':'bg-white border-slate-200 text-slate-700'}">
+          第 3 段｜${tShowZh?'隱藏':'顯示'}斷句結構與參考譯文
+        </button>
+      </div>
+
+      ${tShowKw ? `
+      <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+        ${(x.kw||[]).map(([e,z])=>`<div class="bg-white px-3 py-1.5 rounded-lg border border-amber-100 flex justify-between gap-2 text-xs"><strong class="text-slate-800">${e}</strong><span class="text-accent-600 font-medium">${z}</span></div>`).join('')}
+      </div>` : ''}
+
+      ${tShowZh ? `
+      <div class="bg-brand-50/60 border border-brand-200 rounded-2xl p-4 space-y-2 text-sm">
+        <div><span class="text-xs font-bold text-brand-700">斷句結構：</span><p class="text-slate-700 mt-0.5 text-xs sm:text-sm">${x.ch.replace(/\//g,'<span class="text-accent-600 font-bold mx-1">/</span>')}</p></div>
+        <div class="pt-2 border-t border-brand-100"><span class="text-xs font-bold text-brand-700">參考譯文：</span><p class="text-slate-900 font-medium mt-0.5">${x.zh}</p></div>
+        <div class="flex flex-wrap gap-1.5 pt-1">${(x.pts||[]).map(p=>`<span class="text-[11px] bg-white border border-brand-200 text-brand-700 px-2 py-0.5 rounded-md">✓ ${p}</span>`).join('')}</div>
+      </div>` : ''}
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button onclick="gradeT('${x.id}')" ${tAiLoad?'disabled':''} class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <i data-lucide="${tAiLoad?'loader-2':'bot'}" class="w-4 h-4 ${tAiLoad?'animate-spin':''}"></i>${tAiLoad?'閱卷中...':'AI 模擬閱卷（10分制）'}
+        </button>
+        <button onclick="markT('${x.id}',true)" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border ${S.tDone.includes(x.id)?'bg-emerald-50 border-emerald-400 text-emerald-700':'bg-white border-slate-200 text-slate-700'}">✅ 已掌握</button>
+        <button onclick="markT('${x.id}',false)" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border ${S.tRev.includes(x.id)?'bg-amber-50 border-amber-400 text-amber-700':'bg-white border-slate-200 text-slate-700'}">🔁 再練一次</button>
+      </div>
+
+      ${tAi ? `
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
+        <div class="flex justify-between items-center"><strong class="text-slate-800 text-sm">AI 閱卷結果</strong><span class="text-lg font-extrabold text-brand-700">${tAi.score} / 10</span></div>
+        <p><strong class="text-emerald-700">翻對重點：</strong>${(tAi.good||[]).join('、')||'尚無'}</p>
+        <p><strong class="text-accent-600">漏譯／誤譯：</strong>${(tAi.miss||[]).join('、')||'無明顯遺漏'}</p>
+        <p><strong class="text-slate-700">更自然寫法：</strong>${tAi.better}</p>
+      </div>` : ''}
+    </div>`}
+  </div>`;
+}
+function resetT(){ tShowKw=false; tShowZh=false; tInput=''; tAi=null; }
+function markT(id, mastered) {
+  if (mastered) {
+    if (!S.tDone.includes(id)) S.tDone.push(id);
+    S.tRev = S.tRev.filter(x=>x!==id);
+    ensureDaily(); S.daily.doneT = true; checkStreak();
+    toast('已標記掌握！', 'ok');
+  } else {
+    if (!S.tRev.includes(id)) S.tRev.push(id);
+    toast('已加入「需複習」清單', 'warn');
+  }
+  save(); render();
+}
+async function gradeT(id) {
+  if (!tInput.trim()) return toast('請先輸入翻譯再閱卷', 'warn');
+  const x = allT().find(i=>i.id===id);
+  tAiLoad = true; render();
+  try {
+    tAi = await callGemini(
+      '你是台糖新進工員英翻中閱卷老師，語氣務實直白，依10分制給分，關鍵字翻對即給部分分。繁體中文回覆。',
+      `原句：${x.en}\n參考譯文：${x.zh}\n考生翻譯：${tInput}`,
+      {type:'OBJECT',properties:{score:{type:'NUMBER'},good:{type:'ARRAY',items:{type:'STRING'}},miss:{type:'ARRAY',items:{type:'STRING'}},better:{type:'STRING'}},required:['score','good','miss','better']}
+    );
+    ensureDaily(); S.daily.doneT = true; if (!S.tDone.includes(id)) S.tDone.push(id); save(); checkStreak();
+  } catch {
+    toast('目前離線或 AI 無法連線，已自動開啟參考譯文對照', 'warn');
+    tShowZh = true;
+  } finally { tAiLoad = false; render(); }
+}
+
+// =========================================================================
+// 10. TAB 3: 公文寫作與防呆快刷
+// =========================================================================
+function viewDoc() {
+  return `
+  <div class="space-y-4">
+    <div class="inline-flex bg-white p-1 rounded-2xl border border-slate-200">
+      <button onclick="dSub='write';render();" class="px-4 py-2 rounded-xl text-xs font-bold ${dSub==='write'?'bg-brand-600 text-white':'text-slate-600'}">公文實戰題庫（12題）</button>
+      <button onclick="dSub='quiz';render();" class="px-4 py-2 rounded-xl text-xs font-bold ${dSub==='quiz'?'bg-brand-600 text-white':'text-slate-600'}">格式防呆快刷（25題）</button>
+    </div>
+    ${dSub==='quiz' ? viewDocQuiz() : viewDocWrite()}
+  </div>`;
+}
+function viewDocQuiz() {
+  const [q, opts, ans, tip] = DOC_QUIZ[qIdx];
+  return `
+  <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+    <div class="flex justify-between items-center text-xs">
+      <span class="font-bold text-accent-600 bg-accent-50 px-2.5 py-1 rounded-lg">平行函 vs 下行函 重點防呆</span>
+      <span class="text-slate-400">第 ${qIdx+1} / 25 題（已刷 ${S.dQuizDone.length}/25）</span>
+    </div>
+    <h3 class="font-bold text-slate-800 text-base leading-relaxed">${q}</h3>
+    <div class="space-y-2">
+      ${opts.map((o,i)=>{
+        let c='bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-400';
+        if(qPick!==null){
+          if(i===ans) c='bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+          else if(i===qPick) c='bg-red-50 border-red-400 text-red-800';
+        }
+        return `<button onclick="pickQ(${i})" ${qPick!==null?'disabled':''} class="w-full text-left p-3.5 rounded-xl border text-sm ${c}">${String.fromCharCode(65+i)}. ${o}</button>`;
+      }).join('')}
+    </div>
+    ${qPick!==null ? `
+      <div class="p-3.5 rounded-xl text-xs ${qPick===ans?'bg-emerald-50 text-emerald-900 border border-emerald-200':'bg-amber-50 text-amber-900 border border-amber-200'}">
+        <strong>${qPick===ans?'正確：':'解析：'}</strong>${tip}
+      </div>
+      <div class="flex justify-end"><button onclick="qIdx=(qIdx+1)%25;qPick=null;render();" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">下一題</button></div>
+    `:''}
+  </div>`;
+}
+function pickQ(i){
+  qPick = i;
+  if (!S.dQuizDone.includes(qIdx)) S.dQuizDone.push(qIdx);
+  ensureDaily(); S.daily.doneD = true; save(); checkStreak(); render();
+}
+function viewDocWrite() {
+  const list = allD();
+  const d = list.find(x=>x.id===dSel) || list[0];
+  if (!S.dChecked[d.id]) S.dChecked[d.id] = {};
+  return `
+  <div class="space-y-4">
+    <select onchange="dSel=this.value;dInput='';dAi=null;dShowSample=false;render();" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none">
+      ${list.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>[${x.yr}｜${x.rel}] ${x.title}</option>`).join('')}
+    </select>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${d.rel.includes('下行')?'bg-red-50 text-red-700 border border-red-200':'bg-brand-50 text-brand-700 border border-brand-200'}">${d.rel}</span>
+            <span class="text-xs font-bold text-slate-800">${d.title}</span>
+          </div>
+          <div class="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-3 rounded-xl leading-relaxed">${d.prompt}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-slate-800">必填條件打勾檢核表</div>
+          ${(d.checks||[]).map((c,i)=>`
+            <label class="flex items-start gap-2 text-xs cursor-pointer">
+              <input type="checkbox" ${S.dChecked[d.id][i]?'checked':''} onchange="S.dChecked['${d.id}'][${i}]=this.checked;save();render();" class="mt-0.5 accent-brand-600" />
+              <span class="${S.dChecked[d.id][i]?'line-through text-slate-400':'text-slate-700'}">${c}</span>
+            </label>`).join('')}
+        </div>
+      </div>
+      <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+        <div class="flex justify-between items-center flex-wrap gap-2">
+          <span class="text-xs font-bold text-slate-800">公文作答框（稱謂：${d.sal}｜期望語：${d.wish}）</span>
+          <button onclick="fillDoc('${d.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200">一鍵帶入標準函骨架</button>
+        </div>
+        <textarea rows="14" oninput="dInput=this.value" placeholder="點擊上方按鈕帶入標準骨架開始作答..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono outline-none focus:border-brand-600">${dInput}</textarea>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="gradeD('${d.id}')" ${dAiLoad?'disabled':''} class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">${dAiLoad?'閱卷中...':'AI 公文閱卷（50分制）'}</button>
+          <button onclick="dShowSample=!dShowSample;render();" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${dShowSample?'隱藏':'查看'}參考範文</button>
+        </div>
+        ${dAi ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+          <div class="font-bold text-brand-700 text-sm">預估總分：${dAi.score} / 50</div>
+          <p><strong>優點：</strong>${(dAi.good||[]).join('；')}</p>
+          <p><strong>改進建議：</strong>${(dAi.fix||[]).join('；')}</p>
+        </div>`:''}
+        ${dShowSample ? `<pre class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs whitespace-pre-wrap font-mono leading-relaxed">${d.sample}</pre>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+function fillDoc(id) {
+  const d = allD().find(x=>x.id===id);
+  dInput = `　　　　　${d.agency} 函\n\n地址：${d.addr}\n承辦人：${d.handler}\n電話：${d.tel}\n電子信箱：${d.email}\n\n受文者：${d.rel.includes('下行')?d.to:'如行文單位'}\n發文日期：中華民國116年○月○日\n發文字號：台糖○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：【目的】，辦理／檢送「${d.title}」，請 ${d.wish}。\n\n說明：\n　一、【背景或依據】。\n　二、重點摘要如下：\n　　(一)\n　　(二)\n\n正本：${d.to}\n副本：本公司相關單位`;
+  render();
+}
+async function gradeD(id) {
+  if (!dInput.trim()) return toast('請先填入公文內容', 'warn');
+  const d = allD().find(x=>x.id===id);
+  dAiLoad = true; render();
+  try {
+    dAi = await callGemini(
+      '你是台糖公文閱卷老師，依50分制嚴格檢查格式、行文關係(平行vs下行稱謂與期望語)、主旨一句話、說明條列條件有無遺漏。語氣直白務實，繁體中文回覆。',
+      `題目（${d.rel}）：${d.prompt}\n作答：\n${dInput}`,
+      {type:'OBJECT',properties:{score:{type:'NUMBER'},good:{type:'ARRAY',items:{type:'STRING'}},fix:{type:'ARRAY',items:{type:'STRING'}}},required:['score','good','fix']}
+    );
+    ensureDaily(); S.daily.doneD = true; save(); checkStreak();
+  } catch {
+    toast('離線或 AI 無法連線，已自動顯示範文供對照', 'warn');
+    dShowSample = true;
+  } finally { dAiLoad = false; render(); }
+}
+
+// =========================================================================
+// 11. TAB 4: 救命單字卡 (200 張)
+// =========================================================================
+function getVList() {
+  let list = vDailyOnly ? vOrder.map(id=>VOCAB_ALL.find(x=>x.id===id)).filter(Boolean) : VOCAB_ALL;
+  if (!vDailyOnly && vCat!=='全部') list = list.filter(x=>x.cat===vCat);
+  if (vUnmOnly) list = list.filter(x=>!S.vDone.includes(x.id));
+  return list;
+}
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=0.9;
+  window.speechSynthesis.speak(u);
+}
+function viewVocab() {
+  const list = getVList();
+  if (vIdx >= list.length) vIdx = 0;
+  const c = list[vIdx];
+  return `
+  <div class="space-y-4">
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      ${['全部',...VCATS].map(cat=>`<button onclick="vCat='${cat}';vDailyOnly=false;vIdx=0;vFlip=false;render();" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold ${!vDailyOnly&&vCat===cat?'bg-brand-600 text-white':'bg-white border border-slate-200 text-slate-600'}">${cat}</button>`).join('')}
+    </div>
+    <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-3">
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${vUnmOnly?'checked':''} onchange="vUnmOnly=this.checked;vIdx=0;render();" class="accent-brand-600">只看未熟</label>
+        <button onclick="ensureDaily();vDailyOnly=true;vOrder=[...S.daily.vIds];vIdx=0;vFlip=false;render();" class="px-2.5 py-1 rounded-lg bg-accent-50 text-accent-600 font-bold border border-accent-100">今日10張模式</button>
+        <button onclick="vOrder=getVList().map(x=>x.id).sort(()=>Math.random()-0.5);vDailyOnly=true;vIdx=0;vFlip=false;render();" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">洗牌</button>
+      </div>
+      <span class="font-bold text-brand-700">已熟：${S.vDone.length} / 200</span>
+    </div>
+    ${!c ? `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-sm text-slate-500">這個範圍的單字都熟記了！</div>` : `
+    <div class="max-w-md mx-auto space-y-3">
+      <div class="flex justify-between text-xs text-slate-500 px-1"><span>${c.cat}</span><span>${vIdx+1} / ${list.length}</span></div>
+      <div onclick="vFlip=!vFlip;render();" class="perspective h-64 cursor-pointer select-none">
+        <div class="relative w-full h-full transition-transform duration-500 preserve-3d ${vFlip?'rotate-y-180':''}">
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200 p-6 flex flex-col items-center justify-center text-center shadow-xs">
+            <button onclick="event.stopPropagation();speak('${c.en.replace(/'/g,"\\'")}')" class="absolute top-4 right-4 p-2 rounded-full bg-brand-50 text-brand-700"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+            <span class="text-xs font-bold text-accent-600 bg-accent-50 px-2.5 py-0.5 rounded-full mb-2">${c.pos}</span>
+            <h2 class="text-2xl font-extrabold text-slate-800">${c.en}</h2>
+            <span class="text-[11px] text-slate-400 mt-6">點擊翻面看中文與提示</span>
+          </div>
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-brand-700 text-white rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-md">
+            <div class="text-xs text-emerald-200 mb-1">${c.en}</div>
+            <h2 class="text-2xl font-extrabold text-amber-300">${c.zh}</h2>
+            <div class="mt-4 bg-white/10 px-3.5 py-2 rounded-xl text-xs text-emerald-50">提示：${c.tip}</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="markV('${c.id}',false)" class="py-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-bold text-sm">還不熟</button>
+        <button onclick="markV('${c.id}',true)" class="py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm">認識了</button>
+      </div>
+    </div>`}
+  </div>`;
+}
+function markV(id, ok) {
+  if (ok) { if (!S.vDone.includes(id)) S.vDone.push(id); S.vRev = S.vRev.filter(x=>x!==id); }
+  else { if (!S.vRev.includes(id)) S.vRev.push(id); }
+  ensureDaily(); S.daily.doneV += 1; save(); checkStreak();
+  const list = getVList(); vFlip = false;
+  if (list.length) vIdx = (vIdx + 1) % list.length;
+  render();
+}
+
+// =========================================================================
+// 12. TAB 5: 題庫擴充 & JSON 備份
+// =========================================================================
+function viewManage() {
+  return `
+  <div class="space-y-4">
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+      <h3 class="font-bold text-slate-800 text-sm">手動新增英翻中題目（例如補 113 年真題）</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="m-yr" placeholder="年份標籤（如 113真題-1）" class="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none">
+        <input id="m-tp" placeholder="主題（如 環保能源）" value="生活健康" class="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none">
+      </div>
+      <textarea id="m-en" rows="2" placeholder="貼上英文原句..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none"></textarea>
+      <textarea id="m-zh" rows="2" placeholder="參考中文譯文..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none"></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="addManualT()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">加入題庫</button>
+        <button onclick="aiAddT()" class="px-4 py-2 rounded-xl bg-accent-500 text-white text-xs font-bold">AI 現場加出 1 題英翻中</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+      <h3 class="font-bold text-slate-800 text-sm">進度備份與還原（JSON）</h3>
+      <p class="text-xs text-slate-500">所有進度與自訂題目皆存在本機瀏覽器。換手機或清快取前請先匯出 JSON。</p>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportJ()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">匯出備份 JSON</button>
+        <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+          匯入還原 JSON <input type="file" accept=".json" onchange="importJ(event)" class="hidden">
+        </label>
+        <button onclick="askConfirm('重置所有進度','將清除打卡、熟練度與自訂題庫，無法復原。',()=>{localStorage.removeItem(KEY);S=defaultState();ensureDaily(true);render();toast('已重置','info');})" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">重置紀錄</button>
+      </div>
+    </div>
+  </div>`;
+}
+function addManualT() {
+  const en = document.getElementById('m-en').value.trim();
+  if (!en) return toast('請填入英文原句', 'warn');
+  S.customT.unshift({
+    id:'c-'+Date.now(), yr:document.getElementById('m-yr').value.trim()||'自訂題', type:'new',
+    tp:document.getElementById('m-tp').value.trim()||'綜合', en, kw:[], ch:en,
+    zh:document.getElementById('m-zh').value.trim()||'（未填寫）', pts:[]
+  });
+  save(); toast('已加入英翻中題庫！', 'ok');
+  document.getElementById('m-en').value=''; document.getElementById('m-zh').value='';
+}
+async function aiAddT() {
+  toast('AI 正在出題...', 'info');
+  try {
+    const r = await callGemini(
+      '你是台糖新進工員出題老師，出一題國中至高一程度英翻中，主題為環保/食安/職場/防詐/健康。繁體中文解析。',
+      '生成1題全新英翻中，含英文en、主題tp、斷句ch、中文zh、5組關鍵字kw。',
+      {type:'OBJECT',properties:{tp:{type:'STRING'},en:{type:'STRING'},ch:{type:'STRING'},zh:{type:'STRING'},kw:{type:'ARRAY',items:{type:'OBJECT',properties:{e:{type:'STRING'},z:{type:'STRING'}},required:['e','z']}}},required:['tp','en','ch','zh','kw']}
+    );
+    S.customT.unshift({id:'ai-'+Date.now(),yr:'AI加題',type:'sim',tp:r.tp,en:r.en,ch:r.ch,zh:r.zh,kw:r.kw.map(k=>[k.e,k.z]),pts:r.kw.map(k=>k.z)});
+    save(); toast('AI 已加出 1 題並併入「英翻中70」清單！', 'ok');
+  } catch { toast('目前離線或 AI 無法連線，請先使用內建 70 題', 'warn'); }
+}
+function exportJ() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download = `taisugar_v2_backup_${todayStr()}.json`;
+  a.click(); toast('已匯出 JSON 備份！', 'ok');
+}
+function importJ(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try { S = {...defaultState(), ...JSON.parse(ev.target.result)}; save(); render(); toast('已還原備份！', 'ok'); }
+    catch { toast('檔案格式錯誤', 'err'); }
+  };
+  r.readAsText(f);
+}
+
+// =========================================================================
+// 13. BOOTSTRAP
+// =========================================================================
+function render() {
+  const m = document.getElementById('app-main');
+  m.innerHTML = tab==='home'?viewHome():tab==='trans'?viewTrans():tab==='doc'?viewDoc():tab==='vocab'?viewVocab():viewManage();
+  lucide.createIcons();
+}
+window.onload = () => {
+  ensureDaily();
+  document.getElementById('streak-badge').textContent = `${S.streak} 天`;
+  renderNav();
+  render();
+};
+</script>
+</body>
+</html>
