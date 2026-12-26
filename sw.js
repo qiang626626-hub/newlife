@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taisugar-offline-v1';
+const CACHE_NAME = 'taisugar-offline-v2';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
