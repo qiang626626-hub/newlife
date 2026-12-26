@@ -76,10 +76,33 @@
   <div id="modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
       <h3 id="modal-title" class="text-base font-bold text-slate-800 mb-2">確認</h3>
-      <p id="modal-msg" class="text-sm text-slate-600 mb-5"></p>
+      <p id="modal-msg" class="text-sm text-slate-600 mb-5 whitespace-pre-line leading-relaxed"></p>
       <div class="flex justify-end gap-2">
         <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">取消</button>
         <button id="modal-ok" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-700">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doc Save / Note Modal -->
+  <div id="doc-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100 space-y-3">
+      <h3 id="dm-heading" class="text-base font-bold text-slate-800">儲存公文練習紀錄</h3>
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-slate-600">紀錄標題</label>
+        <input id="dm-label" type="text" placeholder="例如：115真題｜第1次練習" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-600" />
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-slate-600">分數紀錄（選填，例如 39 / 50）</label>
+        <input id="dm-score" type="text" placeholder="批改完再補填也可以，留白也沒關係" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-600" />
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-slate-600">批改重點／易錯備註（選填）</label>
+        <textarea id="dm-note" rows="3" placeholder="例如：漏寫「第」字、副本寫給自己、說明三少了右括號..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm outline-none focus:border-brand-600"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="dm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">取消</button>
+        <button id="dm-ok" class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700">儲存紀錄</button>
       </div>
     </div>
   </div>
@@ -446,16 +469,71 @@ function defaultState() {
   return {
     streak: 0, lastDay: null, daily: null,
     tDone: [], tRev: [], vDone: [], vRev: [],
-    dQuizDone: [], dChecked: {}, customT: [], customD: []
+    dQuizDone: [], dChecked: {}, customT: [], customD: [],
+    docHistory: [], docDrafts: {}, docUndo: null
   };
 }
+function normalizeState(raw) {
+  const base = { ...defaultState(), ...(raw && typeof raw === 'object' ? raw : {}) };
+  if (!Array.isArray(base.tDone)) base.tDone = [];
+  if (!Array.isArray(base.tRev)) base.tRev = [];
+  if (!Array.isArray(base.vDone)) base.vDone = [];
+  if (!Array.isArray(base.vRev)) base.vRev = [];
+  if (!Array.isArray(base.dQuizDone)) base.dQuizDone = [];
+  if (!base.dChecked || typeof base.dChecked !== 'object') base.dChecked = {};
+  if (!Array.isArray(base.customT)) base.customT = [];
+  if (!Array.isArray(base.customD)) base.customD = [];
+  if (!Array.isArray(base.docHistory)) base.docHistory = [];
+  if (!base.docDrafts || typeof base.docDrafts !== 'object') base.docDrafts = {};
+  if (!base.docUndo || typeof base.docUndo !== 'object' || typeof base.docUndo.content !== 'string') base.docUndo = null;
+  return base;
+}
 let S = (() => {
-  try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+  try {
+    const parsed = normalizeState(JSON.parse(localStorage.getItem(KEY) || '{}'));
+    // 若先前有貼過外掛版公文紀錄，自動無痛合併進主進度（不刪除原資料）
+    try {
+      const legacy = JSON.parse(localStorage.getItem('ts_doc_history_v1') || '[]');
+      if (Array.isArray(legacy) && legacy.length) {
+        const seen = new Set(parsed.docHistory.map(x => String(x.id)));
+        legacy.forEach(x => {
+          if (x && typeof x.content === 'string' && !seen.has(String(x.id))) {
+            parsed.docHistory.push({
+              id: String(x.id || Date.now() + Math.random()),
+              docId: x.docId || 'd115',
+              yr: x.yr || '舊紀錄',
+              rel: x.rel || '平行函',
+              title: x.title || '公文練習',
+              label: x.label || '公文練習紀錄',
+              content: x.content,
+              savedAt: x.savedAt || new Date().toISOString(),
+              score: x.score || '',
+              note: x.note || ''
+            });
+            seen.add(String(x.id));
+          }
+        });
+        parsed.docHistory.sort((a,b) => new Date(b.savedAt) - new Date(a.savedAt));
+      }
+    } catch {}
+    return parsed;
+  }
   catch { return defaultState(); }
 })();
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); document.getElementById('streak-badge').textContent = `${S.streak} 天`; }
-  catch { toast('儲存空間不足，請匯出備份', 'err'); }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    const sb = document.getElementById('streak-badge');
+    if (sb) sb.textContent = `${S.streak} 天`;
+    return true;
+  } catch {
+    toast('儲存空間不足，請匯出備份', 'err');
+    return false;
+  }
+}
+function saveQuiet() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch { return false; }
 }
 const allT = () => [...S.customT, ...TRANS_ALL];
 const allD = () => [...S.customD, ...DOC_ALL];
@@ -510,6 +588,7 @@ async function callGemini(sys, user, schema) {
 let tab = 'home';
 let tFilter = '全部', tTopic = '全部', tIdx = 0, tShowKw = false, tShowZh = false, tInput = '', tAi = null, tAiLoad = false;
 let dSub = 'write', dSel = 'd115', dInput = '', dShowSample = false, dAi = null, dAiLoad = false, qIdx = 0, qPick = null;
+let dHistFilter = 'all', dHistOpen = {}, dDraftTimer = null;
 let vCat = '全部', vDailyOnly = false, vUnmOnly = false, vIdx = 0, vFlip = false, vOrder = [];
 
 const NAV = [
@@ -528,13 +607,97 @@ function toast(msg, type='info') {
   document.getElementById('toast-box').appendChild(el);
   setTimeout(() => el.remove(), 3000);
 }
-function askConfirm(title, msg, onOk) {
+function escHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.top = '-9999px';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.focus();
+    tmp.select();
+    tmp.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    tmp.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+function askConfirm(title, msg, onOk, opts={}) {
   const m = document.getElementById('modal');
+  const okBtn = document.getElementById('modal-ok');
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-msg').textContent = msg;
+  okBtn.textContent = opts.okText || '確定';
+  const tones = {
+    danger: 'px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-700',
+    brand: 'px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700',
+    warn: 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-600 text-white hover:bg-amber-700'
+  };
+  okBtn.className = tones[opts.tone || 'danger'];
   m.classList.remove('hidden'); m.classList.add('flex');
   document.getElementById('modal-cancel').onclick = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
-  document.getElementById('modal-ok').onclick = () => { m.classList.add('hidden'); m.classList.remove('flex'); onOk(); };
+  okBtn.onclick = () => { m.classList.add('hidden'); m.classList.remove('flex'); onOk(); };
+}
+function openDocModal({ heading, okText, label, score, note, onSave }) {
+  const m = document.getElementById('doc-modal');
+  document.getElementById('dm-heading').textContent = heading;
+  document.getElementById('dm-ok').textContent = okText || '儲存紀錄';
+  const lEl = document.getElementById('dm-label');
+  const sEl = document.getElementById('dm-score');
+  const nEl = document.getElementById('dm-note');
+  lEl.value = label || '';
+  sEl.value = score || '';
+  nEl.value = note || '';
+  m.classList.remove('hidden'); m.classList.add('flex');
+  setTimeout(() => lEl.focus(), 60);
+  document.getElementById('dm-cancel').onclick = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+  document.getElementById('dm-ok').onclick = () => {
+    m.classList.add('hidden'); m.classList.remove('flex');
+    onSave({
+      label: lEl.value.trim(),
+      score: sEl.value.trim(),
+      note: nEl.value.trim()
+    });
+  };
+}
+function loadDraftForDoc(id) {
+  const rec = S.docDrafts && S.docDrafts[id];
+  if (!rec) return '';
+  return typeof rec === 'string' ? rec : (rec.content || '');
+}
+function getDraftTime(id) {
+  const rec = S.docDrafts && S.docDrafts[id];
+  if (!rec || typeof rec === 'string') return '';
+  return rec.updatedAt || '';
+}
+function saveUndoBackup(content, docId) {
+  if (!content || !content.trim()) return;
+  S.docUndo = { content, docId: docId || dSel, savedAt: new Date().toISOString() };
 }
 function go(id) { tab = id; renderNav(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
 function renderNav() {
@@ -629,7 +792,7 @@ function viewHome() {
         <div class="font-bold text-amber-300 text-sm flex items-center gap-1.5"><i data-lucide="database" class="w-4 h-4"></i>v2 題庫規格總覽</div>
         <p>• 歷屆英翻中真題：<strong>23 題</strong>（115/114/112/111產學/110/109/108）</p>
         <p>• 高頻仿台糖模擬英翻中：<strong>47 題</strong>（合計 70 題）</p>
-        <p>• 公文實戰題庫：<strong>12 題</strong>（4 真題含 111 下行函＋8 模擬）</p>
+        <p>• 公文實戰題庫：<strong>12 題</strong>（4 真題含 111 下行函＋8 模擬）｜已存紀錄 <strong>${S.docHistory.length}</strong> 筆</p>
         <p>• 公文格式防呆快刷：<strong>25 題</strong>（強化平行 vs 下行）</p>
         <p>• 救命單字卡：<strong>200 張</strong>（依 6 大主題分類）</p>
       </div>
@@ -698,7 +861,7 @@ function viewTrans() {
         <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">${x.en}</p>
       </div>
 
-      <textarea rows="3" oninput="tInput=this.value" placeholder="在這裡先試著拼出中文意思（看不懂的字用猜的，別留白）..." class="w-full rounded-2xl border border-slate-300 focus:border-brand-600 p-3.5 text-sm outline-none">${tInput}</textarea>
+      <textarea rows="3" oninput="tInput=this.value" placeholder="在這裡先試著拼出中文意思（看不懂的字用猜的，別留白）..." class="w-full rounded-2xl border border-slate-300 focus:border-brand-600 p-3.5 text-sm outline-none">${escHtml(tInput)}</textarea>
 
       <!-- Rescue Controls -->
       <div class="flex flex-wrap gap-2">
@@ -723,6 +886,9 @@ function viewTrans() {
       </div>` : ''}
 
       <div class="flex flex-wrap gap-2 pt-1">
+        <button onclick="copyTransForAI('${x.id}')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>複製給 AI 批改
+        </button>
         <button onclick="gradeT('${x.id}')" ${tAiLoad?'disabled':''} class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
           <i data-lucide="${tAiLoad?'loader-2':'bot'}" class="w-4 h-4 ${tAiLoad?'animate-spin':''}"></i>${tAiLoad?'閱卷中...':'AI 模擬閱卷（10分制）'}
         </button>
@@ -768,6 +934,13 @@ async function gradeT(id) {
     toast('目前離線或 AI 無法連線，已自動開啟參考譯文對照', 'warn');
     tShowZh = true;
   } finally { tAiLoad = false; render(); }
+}
+async function copyTransForAI(id) {
+  if (!tInput.trim()) return toast('請先輸入翻譯內容再複製', 'warn');
+  const x = allT().find(i=>i.id===id);
+  const text = `請幫我依台糖新進工員共同科目「英翻中」標準（10分制，關鍵字翻對給部分分）批改以下作答，列出翻對重點、漏譯／誤譯處，並給更自然的寫法。\n\n題目（${x.yr}｜${x.tp}）：\n${x.en}\n\n參考譯文：\n${x.zh}\n\n我的翻譯：\n${tInput}`;
+  const ok = await copyText(text);
+  toast(ok ? '已複製翻譯與批改提示，切回 Gemini 貼上即可' : '複製失敗，請手動選取複製', ok ? 'ok' : 'err');
 }
 
 // =========================================================================
@@ -818,54 +991,358 @@ function pickQ(i){
 function viewDocWrite() {
   const list = allD();
   const d = list.find(x=>x.id===dSel) || list[0];
+  dSel = d.id;
   if (!S.dChecked[d.id]) S.dChecked[d.id] = {};
+  const draftAt = getDraftTime(d.id);
+  const allHist = S.docHistory || [];
+  const docHistCount = allHist.filter(h => h.docId === d.id).length;
+  const shownHist = dHistFilter === 'current' ? allHist.filter(h => h.docId === d.id) : allHist;
+  const undoOk = !!(S.docUndo && S.docUndo.content && S.docUndo.content.trim());
+
   return `
   <div class="space-y-4">
-    <select onchange="dSel=this.value;dInput='';dAi=null;dShowSample=false;render();" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none">
-      ${list.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>[${x.yr}｜${x.rel}] ${x.title}</option>`).join('')}
+    <select onchange="selectDoc(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none">
+      ${list.map(x => {
+        const hasD = loadDraftForDoc(x.id).trim().length > 0;
+        const cnt = allHist.filter(h => h.docId === x.id).length;
+        const tag = [hasD ? '草稿' : '', cnt ? `${cnt}筆紀錄` : ''].filter(Boolean).join('・');
+        return `<option value="${x.id}" ${x.id===d.id?'selected':''}>[${x.yr}｜${x.rel}] ${escHtml(x.title)}${tag ? '（'+tag+'）' : ''}</option>`;
+      }).join('')}
     </select>
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-5 space-y-3">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${d.rel.includes('下行')?'bg-red-50 text-red-700 border border-red-200':'bg-brand-50 text-brand-700 border border-brand-200'}">${d.rel}</span>
-            <span class="text-xs font-bold text-slate-800">${d.title}</span>
+            <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${d.rel.includes('下行')?'bg-red-50 text-red-700 border border-red-200':'bg-brand-50 text-brand-700 border border-brand-200'}">${escHtml(d.rel)}</span>
+            <span class="text-xs font-bold text-slate-800">${escHtml(d.title)}</span>
           </div>
-          <div class="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-3 rounded-xl leading-relaxed">${d.prompt}</div>
+          <div class="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-3 rounded-xl leading-relaxed">${escHtml(d.prompt)}</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
           <div class="text-xs font-bold text-slate-800">必填條件打勾檢核表</div>
           ${(d.checks||[]).map((c,i)=>`
             <label class="flex items-start gap-2 text-xs cursor-pointer">
               <input type="checkbox" ${S.dChecked[d.id][i]?'checked':''} onchange="S.dChecked['${d.id}'][${i}]=this.checked;save();render();" class="mt-0.5 accent-brand-600" />
-              <span class="${S.dChecked[d.id][i]?'line-through text-slate-400':'text-slate-700'}">${c}</span>
+              <span class="${S.dChecked[d.id][i]?'line-through text-slate-400':'text-slate-700'}">${escHtml(c)}</span>
             </label>`).join('')}
         </div>
       </div>
-      <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-        <div class="flex justify-between items-center flex-wrap gap-2">
-          <span class="text-xs font-bold text-slate-800">公文作答框（稱謂：${d.sal}｜期望語：${d.wish}）</span>
-          <button onclick="fillDoc('${d.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200">一鍵帶入標準函骨架</button>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex justify-between items-center flex-wrap gap-2">
+            <span class="text-xs font-bold text-slate-800">公文作答框（稱謂：${escHtml(d.sal)}｜期望語：${escHtml(d.wish)}）</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="fillDoc('${d.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200">一鍵帶入標準函骨架</button>
+              <button onclick="clearDocBox('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-500 text-xs font-semibold border border-slate-200">清空</button>
+            </div>
+          </div>
+
+          <textarea id="doc-textarea" rows="15" oninput="onDocInput('${d.id}', this.value)" onblur="flushDocDraft('${d.id}')" placeholder="點擊上方按鈕帶入標準骨架開始作答（打字會自動幫這題存草稿，切題目或關掉 App 都不會不見）..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono outline-none focus:border-brand-600 leading-relaxed">${escHtml(dInput)}</textarea>
+
+          <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] text-slate-400">
+            <span id="doc-draft-status">${draftAt ? `本題草稿已自動暫存（${fmtTime(draftAt)}）` : '打字會自動暫存草稿'}</span>
+            <span id="doc-char-count">${dInput.length} 字</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="openSaveDocRecord('${d.id}')" class="px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>儲存這次練習
+            </button>
+            <button onclick="copyDocForAI('${d.id}')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>複製給 AI 批改
+            </button>
+            <button onclick="restoreDocUndo()" ${undoOk?'':'disabled'} class="px-3 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1 ${undoOk?'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100':'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'}">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>復原覆蓋前${undoOk ? ' ('+fmtTime(S.docUndo.savedAt)+')' : ''}
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+            <button onclick="gradeD('${d.id}')" ${dAiLoad?'disabled':''} class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-brand-700 border border-emerald-200 text-xs font-bold">${dAiLoad?'閱卷中...':'AI 公文閱卷（50分制）'}</button>
+            <button onclick="dShowSample=!dShowSample;render();" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">${dShowSample?'隱藏':'查看'}參考範文</button>
+          </div>
+
+          ${dAi ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+            <div class="font-bold text-brand-700 text-sm">預估總分：${dAi.score} / 50</div>
+            <p><strong>優點：</strong>${escHtml((dAi.good||[]).join('；'))}</p>
+            <p><strong>改進建議：</strong>${escHtml((dAi.fix||[]).join('；'))}</p>
+          </div>`:''}
+          ${dShowSample ? `<pre class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs whitespace-pre-wrap font-mono leading-relaxed">${escHtml(d.sample)}</pre>`:''}
         </div>
-        <textarea rows="14" oninput="dInput=this.value" placeholder="點擊上方按鈕帶入標準骨架開始作答..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono outline-none focus:border-brand-600">${dInput}</textarea>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="gradeD('${d.id}')" ${dAiLoad?'disabled':''} class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">${dAiLoad?'閱卷中...':'AI 公文閱卷（50分制）'}</button>
-          <button onclick="dShowSample=!dShowSample;render();" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${dShowSample?'隱藏':'查看'}參考範文</button>
+
+        <!-- History Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="history" class="w-4 h-4 text-brand-600"></i>我的公文練習紀錄
+            </h3>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl text-[11px] font-bold">
+              <button onclick="dHistFilter='all';render();" class="px-2.5 py-1 rounded-lg ${dHistFilter==='all'?'bg-white text-slate-800 shadow-xs':'text-slate-500'}">全部（${allHist.length}）</button>
+              <button onclick="dHistFilter='current';render();" class="px-2.5 py-1 rounded-lg ${dHistFilter==='current'?'bg-white text-slate-800 shadow-xs':'text-slate-500'}">本題（${docHistCount}）</button>
+            </div>
+          </div>
+
+          ${shownHist.length === 0 ? `
+            <div class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-xs text-slate-500 leading-relaxed">
+              目前還沒有${dHistFilter==='current'?'這一題的':''}存檔紀錄。寫完公文按下上方「<strong>儲存這次練習</strong>」，就能隨時回來對照初稿與訂正版，也可以記下 AI 批改分數跟常犯錯誤。
+            </div>
+          ` : `
+            <div class="space-y-2.5 max-h-[460px] overflow-y-auto pr-0.5">
+              ${shownHist.map(h => {
+                const isOpen = !!dHistOpen[h.id];
+                const isSame = h.docId === d.id;
+                return `
+                <div class="border ${isSame?'border-emerald-200 bg-emerald-50/20':'border-slate-200 bg-slate-50/50'} rounded-xl p-3 space-y-2">
+                  <div class="flex items-start justify-between gap-2 flex-wrap">
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                        <span class="px-1.5 py-0.5 rounded-md font-bold ${String(h.rel||'').includes('下行')?'bg-red-50 text-red-700 border border-red-200':'bg-brand-50 text-brand-700 border border-brand-200'}">${escHtml(h.yr||'公文')}・${escHtml(h.rel||'函')}</span>
+                        ${h.score ? `<span class="px-1.5 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800">${escHtml(h.score)}</span>` : ''}
+                        <span class="text-slate-400">${fmtTime(h.savedAt)}・${(h.content||'').length} 字</span>
+                      </div>
+                      <div class="text-xs sm:text-sm font-bold text-slate-800 break-words">${escHtml(h.label || h.title || '未命名紀錄')}</div>
+                    </div>
+                  </div>
+                  ${h.note ? `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap leading-relaxed">📝 ${escHtml(h.note)}</div>` : ''}
+                  ${isOpen ? `<pre class="bg-white border border-slate-200 rounded-lg p-2.5 text-xs whitespace-pre-wrap font-mono leading-relaxed max-h-72 overflow-y-auto">${escHtml(h.content)}</pre>` : ''}
+                  <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    <button onclick="toggleHistOpen('${h.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold hover:bg-slate-50">${isOpen?'收合':'展開全文'}</button>
+                    <button onclick="loadHistToBox('${h.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-brand-700 text-[11px] font-bold hover:bg-emerald-50">載回作答框</button>
+                    <button onclick="editHistMeta('${h.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold hover:bg-slate-50">備註／分數</button>
+                    <button onclick="copyHistForAI('${h.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold hover:bg-slate-50">複製給 AI 改</button>
+                    <button onclick="deleteHist('${h.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-100 text-red-600 text-[11px] font-bold hover:bg-red-100">刪除</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          `}
+          <p class="text-[11px] text-slate-400">所有紀錄已整合進「擴充備份」的 JSON 匯出檔，一份備份就包含單字、英翻中、公文草稿與全部歷史紀錄。</p>
         </div>
-        ${dAi ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
-          <div class="font-bold text-brand-700 text-sm">預估總分：${dAi.score} / 50</div>
-          <p><strong>優點：</strong>${(dAi.good||[]).join('；')}</p>
-          <p><strong>改進建議：</strong>${(dAi.fix||[]).join('；')}</p>
-        </div>`:''}
-        ${dShowSample ? `<pre class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs whitespace-pre-wrap font-mono leading-relaxed">${d.sample}</pre>`:''}
       </div>
     </div>
   </div>`;
 }
+function selectDoc(newId) {
+  flushDocDraft(dSel);
+  dSel = newId;
+  dInput = loadDraftForDoc(newId);
+  dAi = null;
+  dShowSample = false;
+  render();
+}
+function onDocInput(id, val) {
+  dInput = val;
+  const cc = document.getElementById('doc-char-count');
+  if (cc) cc.textContent = `${val.length} 字`;
+  clearTimeout(dDraftTimer);
+  dDraftTimer = setTimeout(() => flushDocDraft(id), 400);
+}
+function flushDocDraft(id) {
+  clearTimeout(dDraftTimer);
+  if (!S.docDrafts || typeof S.docDrafts !== 'object') S.docDrafts = {};
+  if (id !== dSel) return;
+  if (dInput && dInput.length > 0) {
+    const now = new Date().toISOString();
+    S.docDrafts[id] = { content: dInput, updatedAt: now };
+    saveQuiet();
+    const st = document.getElementById('doc-draft-status');
+    if (st) st.textContent = `本題草稿已自動暫存（${fmtTime(now)}）`;
+  } else {
+    if (S.docDrafts[id]) {
+      delete S.docDrafts[id];
+      saveQuiet();
+    }
+    const st = document.getElementById('doc-draft-status');
+    if (st) st.textContent = '打字會自動暫存草稿';
+  }
+}
+function buildDocSkeleton(d) {
+  let cleanWish = String(d.wish || '請 查照').replace(/（[^）]*）/g, '').trim();
+  if (!cleanWish.startsWith('請') && !cleanWish.startsWith('希')) cleanWish = '請 ' + cleanWish;
+  return `　　　　　${d.agency} 函\n\n地址：${d.addr}\n聯絡人：${d.handler}\n電話：${d.tel}\n電子信箱：${d.email}\n\n受文者：${d.rel.includes('下行')?d.to:'如行文單位'}\n發文日期：中華民國116年○月○日\n發文字號：台糖○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：【目的】，辦理／檢送「${d.title}」，${cleanWish}。\n\n說明：\n　一、【背景或依據】。\n　二、重點摘要如下：\n　　(一)\n　　(二)\n\n正本：${d.to}\n副本：本公司相關單位`;
+}
 function fillDoc(id) {
   const d = allD().find(x=>x.id===id);
-  dInput = `　　　　　${d.agency} 函\n\n地址：${d.addr}\n承辦人：${d.handler}\n電話：${d.tel}\n電子信箱：${d.email}\n\n受文者：${d.rel.includes('下行')?d.to:'如行文單位'}\n發文日期：中華民國116年○月○日\n發文字號：台糖○字第○○○○○○○○○○號\n速別：普通件\n密等及解密條件或保密期限：\n附件：\n\n主旨：【目的】，辦理／檢送「${d.title}」，請 ${d.wish}。\n\n說明：\n　一、【背景或依據】。\n　二、重點摘要如下：\n　　(一)\n　　(二)\n\n正本：${d.to}\n副本：本公司相關單位`;
+  const doFill = () => {
+    if (dInput.trim()) saveUndoBackup(dInput, id);
+    dInput = buildDocSkeleton(d);
+    S.docDrafts[id] = { content: dInput, updatedAt: new Date().toISOString() };
+    save();
+    toast('已帶入標準函骨架（原本內容已自動暫存於「復原覆蓋前」）', 'ok');
+    render();
+  };
+  if (dInput.trim()) {
+    askConfirm(
+      '要用骨架覆蓋目前內容嗎？',
+      '作答框裡已經有你打的文字了！\n按下「確認覆蓋」後，系統會先把原本內容備份到「復原覆蓋前」，隨時可以一鍵救回。',
+      doFill,
+      { okText: '確認覆蓋（並備份）', tone: 'warn' }
+    );
+  } else {
+    doFill();
+  }
+}
+function clearDocBox(id) {
+  if (!dInput.trim()) return;
+  askConfirm(
+    '清空作答框？',
+    '清空前會先將目前文字備份到「復原覆蓋前」，不怕誤按。',
+    () => {
+      saveUndoBackup(dInput, id);
+      dInput = '';
+      if (S.docDrafts[id]) delete S.docDrafts[id];
+      save();
+      toast('已清空（可按「復原覆蓋前」救回）', 'info');
+      render();
+    },
+    { okText: '清空', tone: 'warn' }
+  );
+}
+function restoreDocUndo() {
+  if (!S.docUndo || !S.docUndo.content) return toast('目前沒有可復原的內容', 'warn');
+  const target = S.docUndo;
+  const doRestore = () => {
+    const prev = dInput;
+    if (target.docId && allD().some(x => x.id === target.docId) && target.docId !== dSel) {
+      flushDocDraft(dSel);
+      dSel = target.docId;
+    }
+    dInput = target.content;
+    S.docDrafts[dSel] = { content: dInput, updatedAt: new Date().toISOString() };
+    if (prev && prev.trim()) {
+      S.docUndo = { content: prev, docId: dSel, savedAt: new Date().toISOString() };
+    } else {
+      S.docUndo = null;
+    }
+    save();
+    toast('已救回覆蓋前的內容！', 'ok');
+    render();
+  };
+  if (dInput.trim()) {
+    askConfirm(
+      '復原覆蓋前的內容？',
+      '會用先前備份的文字換回作答框，目前這份文字也會先反備份起來，兩邊都不會遺失。',
+      doRestore,
+      { okText: '確認復原', tone: 'brand' }
+    );
+  } else {
+    doRestore();
+  }
+}
+function openSaveDocRecord(id) {
+  if (!dInput.trim()) return toast('作答框目前是空的，先打字再存檔喔', 'warn');
+  const d = allD().find(x=>x.id===id);
+  const sameCount = (S.docHistory || []).filter(h => h.docId === id).length;
+  const defLabel = `${d.yr}｜第 ${sameCount+1} 次練習`;
+  openDocModal({
+    heading: '儲存這次公文練習',
+    okText: '儲存紀錄',
+    label: defLabel,
+    score: dAi ? `${dAi.score} / 50` : '',
+    note: '',
+    onSave: ({ label, score, note }) => {
+      const rec = {
+        id: 'dh-' + Date.now(),
+        docId: d.id,
+        yr: d.yr,
+        rel: d.rel,
+        title: d.title,
+        label: label || defLabel,
+        content: dInput,
+        savedAt: new Date().toISOString(),
+        score: score || '',
+        note: note || ''
+      };
+      S.docHistory.unshift(rec);
+      ensureDaily();
+      S.daily.doneD = true;
+      save();
+      checkStreak();
+      toast('已儲存到公文練習紀錄！', 'ok');
+      render();
+    }
+  });
+}
+function toggleHistOpen(hid) {
+  dHistOpen[hid] = !dHistOpen[hid];
   render();
+}
+function loadHistToBox(hid) {
+  const h = (S.docHistory || []).find(x => x.id === hid);
+  if (!h) return;
+  const doLoad = () => {
+    if (dInput.trim()) saveUndoBackup(dInput, dSel);
+    if (h.docId && allD().some(x => x.id === h.docId)) dSel = h.docId;
+    dInput = h.content;
+    S.docDrafts[dSel] = { content: dInput, updatedAt: new Date().toISOString() };
+    dAi = null;
+    save();
+    toast(`已載回：${h.label}`, 'ok');
+    render();
+    setTimeout(() => {
+      const ta = document.getElementById('doc-textarea');
+      if (ta) ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+  if (dInput.trim()) {
+    askConfirm(
+      '載回這筆紀錄？',
+      `會將「${h.label}」載入作答框；原本框裡的內容會先自動備份到「復原覆蓋前」。`,
+      doLoad,
+      { okText: '載回作答框', tone: 'brand' }
+    );
+  } else {
+    doLoad();
+  }
+}
+function editHistMeta(hid) {
+  const h = (S.docHistory || []).find(x => x.id === hid);
+  if (!h) return;
+  openDocModal({
+    heading: '編輯紀錄標題／分數／備註',
+    okText: '更新',
+    label: h.label,
+    score: h.score || '',
+    note: h.note || '',
+    onSave: ({ label, score, note }) => {
+      h.label = label || h.label;
+      h.score = score;
+      h.note = note;
+      save();
+      toast('已更新紀錄備註', 'ok');
+      render();
+    }
+  });
+}
+function deleteHist(hid) {
+  const h = (S.docHistory || []).find(x => x.id === hid);
+  if (!h) return;
+  askConfirm('刪除此筆公文紀錄？', `確定刪除「${h.label}」嗎？刪除後無法復原。`, () => {
+    S.docHistory = S.docHistory.filter(x => x.id !== hid);
+    delete dHistOpen[hid];
+    save();
+    toast('已刪除該筆紀錄', 'info');
+    render();
+  });
+}
+function buildDocReviewPrompt(d, content) {
+  const relLabel = d ? `${d.yr}｜${d.rel}｜${d.title}` : '台糖公文練習';
+  const promptBlock = d ? `題目要求：\n${d.prompt}\n\n` : '';
+  return `請幫我依照台灣糖業公司（台糖）新進工員共同科目公文寫作標準（50分制），批改以下公文：檢查格式、稱謂、期望語、挪抬、標點、用字、語意及是否漏掉題目條件，給我預估分數與修正後的參考版本。\n\n【題型】${relLabel}\n${promptBlock}【我的作答】\n${content}`;
+}
+async function copyDocForAI(id) {
+  if (!dInput.trim()) return toast('作答框目前是空的，先寫完再複製喔', 'warn');
+  const d = allD().find(x=>x.id===id);
+  const ok = await copyText(buildDocReviewPrompt(d, dInput));
+  toast(ok ? '已複製全文＋題目＋批改提示，切回 Gemini 直接貼上！' : '複製失敗，請手動全選複製', ok ? 'ok' : 'err');
+}
+async function copyHistForAI(hid) {
+  const h = (S.docHistory || []).find(x => x.id === hid);
+  if (!h) return;
+  const d = allD().find(x => x.id === h.docId) || { yr: h.yr, rel: h.rel, title: h.title, prompt: '' };
+  const ok = await copyText(buildDocReviewPrompt(d, h.content));
+  toast(ok ? '已複製該筆公文與批改提示，切回 Gemini 直接貼上！' : '複製失敗，請手動展開複製', ok ? 'ok' : 'err');
 }
 async function gradeD(id) {
   if (!dInput.trim()) return toast('請先填入公文內容', 'warn');
@@ -972,13 +1449,16 @@ function viewManage() {
 
     <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
       <h3 class="font-bold text-slate-800 text-sm">進度備份與還原（JSON）</h3>
-      <p class="text-xs text-slate-500">所有進度與自訂題目皆存在本機瀏覽器。換手機或清快取前請先匯出 JSON。</p>
+      <p class="text-xs text-slate-500 leading-relaxed">所有進度、自訂題目、<strong>公文練習紀錄與各題草稿</strong>皆整合存在本機瀏覽器。換手機或清快取前請先匯出 JSON。</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-600">
+        目前存檔：英翻中掌握 <strong>${S.tDone.length}</strong> 題｜已熟單字 <strong>${S.vDone.length}</strong> 張｜公文紀錄 <strong>${S.docHistory.length}</strong> 筆｜未清空草稿 <strong>${Object.keys(S.docDrafts||{}).length}</strong> 篇
+      </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="exportJ()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">匯出備份 JSON</button>
         <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
-          匯入還原 JSON <input type="file" accept=".json" onchange="importJ(event)" class="hidden">
+          匯入還原 JSON <input type="file" accept=".json,application/json" onchange="importJ(event)" class="hidden">
         </label>
-        <button onclick="askConfirm('重置所有進度','將清除打卡、熟練度與自訂題庫，無法復原。',()=>{localStorage.removeItem(KEY);S=defaultState();ensureDaily(true);render();toast('已重置','info');})" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">重置紀錄</button>
+        <button onclick="askConfirm('重置所有進度','將清除打卡、熟練度、自訂題庫、公文草稿與所有公文練習紀錄，無法復原。',()=>{localStorage.removeItem(KEY);S=defaultState();dInput='';ensureDaily(true);render();toast('已重置','info');})" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">重置紀錄</button>
       </div>
     </div>
   </div>`;
@@ -1016,8 +1496,45 @@ function importJ(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = ev => {
-    try { S = {...defaultState(), ...JSON.parse(ev.target.result)}; save(); render(); toast('已還原備份！', 'ok'); }
-    catch { toast('檔案格式錯誤', 'err'); }
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed)) {
+        // 相容單獨匯出的公文紀錄陣列 JSON（只合併公文紀錄，不洗掉主進度）
+        const seen = new Set(S.docHistory.map(x => String(x.id)));
+        let added = 0;
+        parsed.forEach(x => {
+          if (x && typeof x.content === 'string') {
+            const id = String(x.id || ('dh-' + Date.now() + Math.random()));
+            if (!seen.has(id)) {
+              S.docHistory.push({
+                id,
+                docId: x.docId || 'd115',
+                yr: x.yr || '匯入紀錄',
+                rel: x.rel || '函',
+                title: x.title || '公文練習',
+                label: x.label || '公文練習紀錄',
+                content: x.content,
+                savedAt: x.savedAt || new Date().toISOString(),
+                score: x.score || '',
+                note: x.note || ''
+              });
+              seen.add(id); added++;
+            }
+          }
+        });
+        S.docHistory.sort((a,b) => new Date(b.savedAt) - new Date(a.savedAt));
+        save(); render();
+        toast(`已合併匯入 ${added} 筆公文紀錄！`, 'ok');
+      } else if (parsed && typeof parsed === 'object') {
+        S = normalizeState(parsed);
+        dInput = loadDraftForDoc(dSel);
+        save(); render();
+        toast('已還原完整備份（含公文紀錄與草稿）！', 'ok');
+      } else {
+        throw new Error('invalid');
+      }
+    } catch { toast('檔案格式錯誤', 'err'); }
+    e.target.value = '';
   };
   r.readAsText(f);
 }
@@ -1032,6 +1549,7 @@ function render() {
 }
 window.onload = () => {
   ensureDaily();
+  dInput = loadDraftForDoc(dSel);
   document.getElementById('streak-badge').textContent = `${S.streak} 天`;
   renderNav();
   render();
