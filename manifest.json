@@ -1,0 +1,11 @@
+{
+  "name": "116台糖共同科目 70天衝刺",
+  "short_name": "台糖衝刺",
+  "description": "116年度台糖新進工員共同科目離線刷題系統",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0d6840",
+  "lang": "zh-Hant-TW"
+}
