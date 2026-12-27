@@ -50,7 +50,7 @@
         </div>
         <div class="truncate">
           <h1 class="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">116台糖共同科目 70天衝刺</h1>
-          <p class="text-[11px] text-slate-500 truncate">v2.5｜公文雷達計時＋錯題同步＋85題英翻中／235單字</p>
+          <p class="text-[11px] text-slate-500 truncate">v2.5.1｜修正標籤＆題庫格式＋85題英翻中／235單字</p>
         </div>
       </div>
       <nav class="hidden md:flex items-center gap-1" id="desktop-nav"></nav>
@@ -308,21 +308,21 @@ const SIM_RAW = [
   ['s45','環保能源','Food waste in landfills produces harmful gases. Ordering only what you can finish helps protect our planet.','Food waste:食物浪費／廚餘|landfills:掩埋場|harmful gases:有害氣體','掩埋場裡的廚餘會產生有害氣體。只點吃得完的份量有助保護地球。'],
   ['s46','科技防詐','Free public Wi-Fi is convenient, but you should avoid checking your bank account while connected to an unsecured network.','unsecured network:不安全的網路|bank account:銀行帳戶','免費公共Wi-Fi很方便，但連線到不安全網路時應避免登入銀行帳戶。'],
   ['s47','消費生活','Learning basic home repair skills saves both time and money, and gives you a strong sense of achievement.','basic home repair:基本居家修繕|sense of achievement:成就感','學習基本的居家修繕技能能省時省錢，還會帶來滿滿的成就感。'],
-["s48", "環保能源", "台糖循環經濟與綠能", "Expanding rooftop solar systems on agricultural facilities helps lower peak electricity demand during hot afternoons.", "peak electricity demand:尖峰用電需求|agricultural facilities:農業設施|rooftop solar:屋頂太陽能", "在農業設施擴大建置屋頂太陽能系統，有助於降低炎熱午後的尖峰用電需求。"],
-["s49", "時事法規", "食安與冷鏈管理", "Cold-chain logistics must keep dairy and meat products at safe temperatures from factory delivery to store shelves.", "Cold-chain logistics:冷鏈物流|dairy and meat products:乳製品與肉類|store shelves:門市貨架", "冷鏈物流必須讓乳製品與肉類從工廠出貨到門市貨架都維持在安全溫度。"],
-["s50", "職場商業", "工安巡檢與通報", "Before operating heavy machinery, technicians should inspect safety guards and report any unusual noise right away.", "heavy machinery:重型機具|safety guards:安全護罩|unusual noise:異常聲響", "操作重型機具前，技術人員應檢查安全護罩，並立即回報任何異常聲響。"],
-["s51", "消費生活", "觀光糖廠與在地文化", "Visitors to historic sugar mills can enjoy local ice cream while learning about Taiwan’s railway and farming heritage.", "historic sugar mills:歷史糖廠|farming heritage:農耕文化資產|railway:鐵道", "造訪歷史糖廠的遊客可以享用在地冰品，同時認識台灣的鐵道與農耕文化資產。"],
-["s52", "科技防詐", "假冒客服與個資防護", "Scammers often pretend to be customer service agents and urge victims to verify bank details through unofficial links.", "pretend to be:假冒／裝作|verify bank details:核對銀行資料|unofficial links:非官方連結", "詐騙集團常假冒客服人員，催促受害者透過非官方連結核對銀行資料。"],
-["s53", "生活健康", "外食減糖與標示判讀", "Checking nutrition labels before buying beverages makes it easier to control sugar intake and avoid hidden calories.", "nutrition labels:營養標示|control sugar intake:控制糖分攝取|hidden calories:隱藏熱量", "購買飲品前先查看營養標示，能更容易控制糖分攝取並避免隱藏熱量。"],
-["s54", "環保能源", "水資源保育與節水", "Replacing outdated pipes and encouraging water-saving appliances are practical steps toward dealing with seasonal shortages.", "outdated pipes:老舊管線|water-saving appliances:省水設備|seasonal shortages:季節性缺水", "汰換老舊管線並推廣省水設備，是因應季節性缺水的務實做法。"],
-["s55", "職場商業", "跨部門協調與交辦", "Clear written records help prevent misunderstandings when multiple departments coordinate an event schedule.", "written records:書面紀錄|coordinate:協調|event schedule:活動時程", "當多個部門協調活動時程時，清楚的書面紀錄有助於避免誤會。"],
-["s56", "時事法規", "標章查核與消費權益", "Consumers should check certification marks and receipts so they can file complaints or request refunds smoothly.", "certification marks:認證標章|file complaints:提出申訴|request refunds:申請退費", "消費者應留意認證標章與收據，以便在需要時順利提出申訴或申請退費。"],
-["s57", "環保能源", "減碳與包裝減量", "Lightweight packaging reduces shipping weight and carbon emissions without sacrificing product protection.", "Lightweight packaging:輕量化包裝|shipping weight:運送重量|sacrificing:犧牲", "輕量化包裝能在不犧牲商品防護的前提下，降低運送重量與碳排放。"],
-["s58", "科技防詐", "雙重驗證與帳號安全", "Enabling two-factor authentication adds an extra layer of protection even if a password is leaked.", "two-factor authentication:雙重驗證|extra layer:額外一層|leaked:外洩", "啟用雙重驗證能在密碼外洩時多加一層防護。"],
-["s59", "生活健康", "作息規律與專注力", "Consistent sleep schedules and short breaks during long study sessions improve memory and reduce burnout.", "Consistent sleep schedules:規律作息|short breaks:短暫休息|burnout:倦怠／過勞", "規律的作息與長時間讀書時的短暫休息，有助於提升記憶力並減少倦怠。"],
-["s60", "消費生活", "促銷條款與使用期限", "Before redeeming coupons, shoppers should confirm expiration dates and whether restrictions apply on holidays.", "redeeming coupons:兌換優惠券|restrictions apply:適用限制|holidays:假日", "兌換優惠券前，消費者應確認有效日期及假日是否有適用限制。"],
-["s61", "職場商業", "教育訓練與標準化", "Ongoing training ensures new hires follow quality standards and adapt quickly to operational changes.", "new hires:新進人員|quality standards:品質標準|operational changes:作業異動", "持續的教育訓練能確保新進人員遵守品質標準，並快速適應作業異動。"],
-["s62", "時事法規", "公文與法規遵循", "Public enterprises must follow updated guidelines carefully to maintain transparency and public trust.", "Public enterprises:公營事業|transparency:透明度|public trust:公眾信任", "公營事業必須審慎遵循更新後的指引，以維持透明度與公眾信任。"]
+["s48", "環保能源", "Expanding rooftop solar systems on agricultural facilities helps lower peak electricity demand during hot afternoons.", "peak electricity demand:尖峰用電需求|agricultural facilities:農業設施|rooftop solar:屋頂太陽能", "在農業設施擴大建置屋頂太陽能系統，有助於降低炎熱午後的尖峰用電需求。"],
+["s49", "時事法規", "Cold-chain logistics must keep dairy and meat products at safe temperatures from factory delivery to store shelves.", "Cold-chain logistics:冷鏈物流|dairy and meat products:乳製品與肉類|store shelves:門市貨架", "冷鏈物流必須讓乳製品與肉類從工廠出貨到門市貨架都維持在安全溫度。"],
+["s50", "職場商業", "Before operating heavy machinery, technicians should inspect safety guards and report any unusual noise right away.", "heavy machinery:重型機具|safety guards:安全護罩|unusual noise:異常聲響", "操作重型機具前，技術人員應檢查安全護罩，並立即回報任何異常聲響。"],
+["s51", "消費生活", "Visitors to historic sugar mills can enjoy local ice cream while learning about Taiwan’s railway and farming heritage.", "historic sugar mills:歷史糖廠|farming heritage:農耕文化資產|railway:鐵道", "造訪歷史糖廠的遊客可以享用在地冰品，同時認識台灣的鐵道與農耕文化資產。"],
+["s52", "科技防詐", "Scammers often pretend to be customer service agents and urge victims to verify bank details through unofficial links.", "pretend to be:假冒／裝作|verify bank details:核對銀行資料|unofficial links:非官方連結", "詐騙集團常假冒客服人員，催促受害者透過非官方連結核對銀行資料。"],
+["s53", "生活健康", "Checking nutrition labels before buying beverages makes it easier to control sugar intake and avoid hidden calories.", "nutrition labels:營養標示|control sugar intake:控制糖分攝取|hidden calories:隱藏熱量", "購買飲品前先查看營養標示，能更容易控制糖分攝取並避免隱藏熱量。"],
+["s54", "環保能源", "Replacing outdated pipes and encouraging water-saving appliances are practical steps toward dealing with seasonal shortages.", "outdated pipes:老舊管線|water-saving appliances:省水設備|seasonal shortages:季節性缺水", "汰換老舊管線並推廣省水設備，是因應季節性缺水的務實做法。"],
+["s55", "職場商業", "Clear written records help prevent misunderstandings when multiple departments coordinate an event schedule.", "written records:書面紀錄|coordinate:協調|event schedule:活動時程", "當多個部門協調活動時程時，清楚的書面紀錄有助於避免誤會。"],
+["s56", "時事法規", "Consumers should check certification marks and receipts so they can file complaints or request refunds smoothly.", "certification marks:認證標章|file complaints:提出申訴|request refunds:申請退費", "消費者應留意認證標章與收據，以便在需要時順利提出申訴或申請退費。"],
+["s57", "環保能源", "Lightweight packaging reduces shipping weight and carbon emissions without sacrificing product protection.", "Lightweight packaging:輕量化包裝|shipping weight:運送重量|sacrificing:犧牲", "輕量化包裝能在不犧牲商品防護的前提下，降低運送重量與碳排放。"],
+["s58", "科技防詐", "Enabling two-factor authentication adds an extra layer of protection even if a password is leaked.", "two-factor authentication:雙重驗證|extra layer:額外一層|leaked:外洩", "啟用雙重驗證能在密碼外洩時多加一層防護。"],
+["s59", "生活健康", "Consistent sleep schedules and short breaks during long study sessions improve memory and reduce burnout.", "Consistent sleep schedules:規律作息|short breaks:短暫休息|burnout:倦怠／過勞", "規律的作息與長時間讀書時的短暫休息，有助於提升記憶力並減少倦怠。"],
+["s60", "消費生活", "Before redeeming coupons, shoppers should confirm expiration dates and whether restrictions apply on holidays.", "redeeming coupons:兌換優惠券|restrictions apply:適用限制|holidays:假日", "兌換優惠券前，消費者應確認有效日期及假日是否有適用限制。"],
+["s61", "職場商業", "Ongoing training ensures new hires follow quality standards and adapt quickly to operational changes.", "new hires:新進人員|quality standards:品質標準|operational changes:作業異動", "持續的教育訓練能確保新進人員遵守品質標準，並快速適應作業異動。"],
+["s62", "時事法規", "Public enterprises must follow updated guidelines carefully to maintain transparency and public trust.", "Public enterprises:公營事業|transparency:透明度|public trust:公眾信任", "公營事業必須審慎遵循更新後的指引，以維持透明度與公眾信任。"]
 ];
 
 // 70 題英翻中完整解析：struct(句型構成) / gram(文法重點) / phr(片語搭配) / tip(易錯訣竅)
@@ -526,7 +526,7 @@ const VOCAB_RAW = [
   '0|unofficial link|n.|非官方連結|防詐必備',
   '0|nutrition label|n.|營養標示|食安法規高頻',
   '0|hidden calories|n.|隱藏熱量|飲食健康',
-  '1|Meanwhile|adv.|同時；與此同時|對比兩件事',
+  '1|In contrast|phr.|相較之下；相反地|對比轉折高頻',
   '1|Furthermore|adv.|此外；再者|補充論點',
   '1|Consequently|adv.|因此；結果是|正式因果',
   '1|Prior to|prep.|在…之前|比before正式',
@@ -571,7 +571,7 @@ function defaultState() {
   return {
     streak: 0, lastDay: null, daily: null,
     tDone: [], tRev: [], vDone: [], vRev: [],
-    dQuizDone: [], dChecked: {}, customT: [], customD: [],
+    dQuizDone: [], dChecked: {}, customT: [], customD: [], customV: [],
     docHistory: [], docDrafts: {}, docUndo: null, deletedDocHist: {}, qWrongIds: []
   };
 }
@@ -585,6 +585,7 @@ function normalizeState(raw) {
   if (!base.dChecked || typeof base.dChecked !== 'object') base.dChecked = {};
   if (!Array.isArray(base.customT)) base.customT = [];
   if (!Array.isArray(base.customD)) base.customD = [];
+  if (!Array.isArray(base.customV)) base.customV = [];
   if (!Array.isArray(base.docHistory)) base.docHistory = [];
   if (!base.docDrafts || typeof base.docDrafts !== 'object') base.docDrafts = {};
   if (!base.docUndo || typeof base.docUndo !== 'object' || typeof base.docUndo.content !== 'string') base.docUndo = null;
@@ -649,14 +650,15 @@ function saveQuiet() {
 }
 const allT = () => [...S.customT, ...TRANS_ALL];
 const allD = () => [...S.customD, ...DOC_ALL];
+const allV = () => [...(S.customV || []), ...VOCAB_ALL];
 
 function ensureDaily(force=false) {
   const t = todayStr();
   if (!force && S.daily && S.daily.date === t) return;
   const poolT = allT().filter(x => !S.tDone.includes(x.id));
   const tId = (poolT.length ? poolT : allT())[Math.floor(Math.random() * (poolT.length || allT().length))].id;
-  const poolV = VOCAB_ALL.filter(x => !S.vDone.includes(x.id));
-  const vIds = [...(poolV.length>=10?poolV:VOCAB_ALL)].sort(()=>Math.random()-0.5).slice(0,10).map(x=>x.id);
+  const poolV = allV().filter(x => !S.vDone.includes(x.id));
+  const vIds = [...(poolV.length>=10?poolV:allV())].sort(()=>Math.random()-0.5).slice(0,10).map(x=>x.id);
   S.daily = { date:t, tId, vIds, doneT:false, doneV:0, doneD:false };
   save();
 }
@@ -875,6 +877,7 @@ function mergeState(localRaw, remoteRaw) {
   };
   const customT = mergeById(L.customT, R.customT);
   const customD = mergeById(L.customD, R.customD);
+  const customV = mergeById(L.customV, R.customV);
 
   // deletedDocHist tombstones
   const deletedDocHist = {};
@@ -924,7 +927,7 @@ function mergeState(localRaw, remoteRaw) {
   return normalizeState({
     streak, lastDay, daily,
     tDone, tRev, vDone, vRev,
-    dQuizDone, dChecked, customT, customD,
+    dQuizDone, dChecked, customT, customD, customV,
     docHistory, docDrafts, docUndo, deletedDocHist,
     qWrongIds: uniq(L.qWrongIds, R.qWrongIds)
   });
@@ -1034,13 +1037,13 @@ let tab = 'home';
 let tFilter = '全部', tTopic = '全部', tIdx = 0, tShowKw = false, tShowZh = false, tShowAn = false, tInput = '', tAi = null, tAiLoad = false;
 let dSub = 'write', dSel = 'd115', dInput = '', dShowSample = false, dAi = null, dAiLoad = false, qIdx = 0, qPick = null, qOrder = [], qOptOrder = [], qWrongOnly = false, qWrongIds = [];
 let dHistFilter = 'all', dHistOpen = {}, dDraftTimer = null, dTimerSec = 1800, dTimerRunning = false, dTimerHandle = null;
-let vCat = '全部', vDailyOnly = false, vUnmOnly = false, vIdx = 0, vFlip = false, vOrder = [], vMode = 'type', vInput = '', vChecked = false, customVocab = [];
+let vCat = '全部', vDailyOnly = false, vUnmOnly = false, vIdx = 0, vFlip = false, vOrder = [], vMode = 'type', vInput = '', vChecked = false;
 
 const NAV = [
   ['home','今日衝刺','layout-dashboard'],
-  ['trans','英翻中70','languages'],
+  ['trans','英翻中85','languages'],
   ['doc','公文&快刷','file-pen-line'],
-  ['vocab','單字卡','layers'],
+  ['vocab','單字卡235','layers'],
   ['manage','擴充備份','folder-plus']
 ];
 
@@ -1165,7 +1168,7 @@ function viewHome() {
   const d = S.daily;
   const pct = Math.round(((d.doneT?1:0) + (Math.min(10,d.doneV)/10) + (d.doneD?1:0)) / 3 * 100);
   const tPct = Math.round((S.tDone.length / allT().length) * 100);
-  const vPct = Math.round((S.vDone.length / VOCAB_ALL.length) * 100);
+  const vPct = Math.round((S.vDone.length / allV().length) * 100);
   const qPct = Math.round((S.dQuizDone.length / DOC_QUIZ.length) * 100);
 
   return `
@@ -1181,7 +1184,7 @@ function viewHome() {
         <div class="w-px h-7 bg-white/20"></div>
         <div class="px-2"><div class="text-emerald-100">英翻中進度</div><div class="text-xl font-bold">${S.tDone.length}/${allT().length}</div></div>
         <div class="w-px h-7 bg-white/20"></div>
-        <div class="px-2"><div class="text-emerald-100">已熟單字</div><div class="text-xl font-bold">${S.vDone.length}/200</div></div>
+        <div class="px-2"><div class="text-emerald-100">已熟單字</div><div class="text-xl font-bold">${S.vDone.length}/${allV().length}</div></div>
       </div>
     </div>
 
@@ -1224,8 +1227,8 @@ function viewHome() {
       <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
         <h3 class="font-bold text-slate-800 text-sm">題庫完成度統計</h3>
         ${[
-          ['英翻中（70題：23真題+47模擬）', tPct, `${S.tDone.length}/${allT().length}`],
-          ['救命單字卡（${allV().length}張）', vPct, `${S.vDone.length}/200`],
+          [`英翻中（${allT().length}題：${TRANS_REAL.length}真題+${SIM_RAW.length}模擬）`, tPct, `${S.tDone.length}/${allT().length}`],
+          [`救命單字卡（${allV().length}張）`, vPct, `${S.vDone.length}/${allV().length}`],
           ['公文防呆快刷（60題）', qPct, `${S.dQuizDone.length}/${DOC_QUIZ.length}`]
         ].map(([l,p,txt]) => `
           <div>
@@ -1236,10 +1239,10 @@ function viewHome() {
       <div class="bg-slate-800 text-slate-100 rounded-2xl p-5 space-y-2 text-xs leading-relaxed">
         <div class="font-bold text-amber-300 text-sm flex items-center gap-1.5"><i data-lucide="database" class="w-4 h-4"></i>v2 題庫規格總覽</div>
         <p>• 歷屆英翻中真題：<strong>23 題</strong>（115/114/112/111產學/110/109/108）</p>
-        <p>• 高頻仿台糖模擬英翻中：<strong>47 題</strong>（70 題全附句型構成・文法・片語解析）</p>
+        <p>• 高頻仿台糖模擬英翻中：<strong>${SIM_RAW.length} 題</strong>（${TRANS_ALL.length} 題全附句型構成・文法・片語解析）</p>
         <p>• 公文實戰題庫：<strong>12 題</strong>（4 真題含 111 下行函＋8 模擬）｜已存紀錄 <strong>${S.docHistory.length}</strong> 筆</p>
         <p>• 公文格式防呆快刷：<strong>60 題</strong>（含洗牌＋錯題重練＋抓錯）</p>
-        <p>• 救命單字卡：<strong>200 張</strong>（依 6 大主題分類）</p>
+        <p>• 救命單字卡：<strong>${allV().length} 張</strong>（依 6 大主題分類，支援填中文自測）</p>
       </div>
     </div>
   </div>`;
@@ -1453,10 +1456,12 @@ function renderTransAnalysis(x) {
   </div>`;
 }
 function saveKwToVocab(en, zh) {
-  const exists = [...customVocab, ...VOCAB_ALL].some(v => v.en.toLowerCase() === String(en).toLowerCase());
+  const exists = allV().some(v => v.en.toLowerCase() === String(en).toLowerCase());
   if (exists) return toast('這組字彙已經在單字卡裡了', 'info');
-  customVocab.unshift({ id: 'cv-' + Date.now(), cat: '真題高頻必背', en, pos: 'phr.', zh, tip: '從英翻中關鍵字收藏' });
-  toast(`已收進單字卡：${en}`, 'ok');
+  if (!Array.isArray(S.customV)) S.customV = [];
+  S.customV.unshift({ id: 'cv-' + Date.now(), cat: '真題高頻必背', en, pos: 'phr.', zh, tip: '從英翻中關鍵字收藏', updatedAt: new Date().toISOString() });
+  save();
+  toast(`已收進單字卡（會自動存檔同步）：${en}`, 'ok');
 }
 function markT(id, mastered) {
   if (mastered) {
@@ -2071,7 +2076,6 @@ async function gradeD(id) {
 // 11. TAB 4: 救命單字卡 (200 張)
 // =========================================================================
 function getVList() {
-  const allV = () => [...customVocab, ...VOCAB_ALL];
   let list = vDailyOnly ? vOrder.map(id=>allV().find(x=>x.id===id)).filter(Boolean) : allV();
   if (!vDailyOnly && vCat!=='全部') list = list.filter(x=>x.cat===vCat);
   if (vUnmOnly) list = list.filter(x=>!S.vDone.includes(x.id));
@@ -2295,8 +2299,8 @@ function ensureDailyLocal() {
   const t = todayStr();
   const poolT = allT().filter(x => !S.tDone.includes(x.id));
   const tId = (poolT.length ? poolT : allT())[Math.floor(Math.random() * (poolT.length || allT().length))].id;
-  const poolV = VOCAB_ALL.filter(x => !S.vDone.includes(x.id));
-  const vIds = [...(poolV.length>=10?poolV:VOCAB_ALL)].sort(()=>Math.random()-0.5).slice(0,10).map(x=>x.id);
+  const poolV = allV().filter(x => !S.vDone.includes(x.id));
+  const vIds = [...(poolV.length>=10?poolV:allV())].sort(()=>Math.random()-0.5).slice(0,10).map(x=>x.id);
   S.daily = { date:t, tId, vIds, doneT:false, doneV:0, doneD:false };
 }
 function toggleInputVisibility(id, btn) {
@@ -2420,8 +2424,8 @@ async function aiAddT() {
       {type:'OBJECT',properties:{tp:{type:'STRING'},en:{type:'STRING'},ch:{type:'STRING'},zh:{type:'STRING'},kw:{type:'ARRAY',items:{type:'OBJECT',properties:{e:{type:'STRING'},z:{type:'STRING'}},required:['e','z']}}},required:['tp','en','ch','zh','kw']}
     );
     S.customT.unshift({id:'ai-'+Date.now(),yr:'AI加題',type:'sim',tp:r.tp,en:r.en,ch:r.ch,zh:r.zh,kw:r.kw.map(k=>[k.e,k.z]),pts:r.kw.map(k=>k.z)});
-    save(); toast('AI 已加出 1 題並併入「英翻中70」清單！', 'ok');
-  } catch { toast('目前離線或 AI 無法連線，請先使用內建 70 題', 'warn'); }
+    save(); toast('AI 已加出 1 題並併入「英翻中85」清單！', 'ok');
+  } catch { toast(`目前離線或 AI 無法連線，請先使用內建 ${TRANS_ALL.length} 題`, 'warn'); }
 }
 function exportJ() {
   const a = document.createElement('a');
