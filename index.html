@@ -55,6 +55,10 @@
       </div>
       <nav class="hidden md:flex items-center gap-1" id="desktop-nav"></nav>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="go('manage')" title="擴充題庫與雲端備份" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1.5 rounded-full text-xs font-bold border border-slate-200 transition">
+          <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">備份</span>
+        </button>
         <button id="sync-btn" onclick="onHeaderSyncClick()" title="雲端同步狀態" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1.5 rounded-full text-xs font-bold border border-slate-200 transition">
           <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline" id="sync-btn-label">未設同步</span>
@@ -572,7 +576,7 @@ function defaultState() {
     streak: 0, lastDay: null, daily: null,
     tDone: [], tRev: [], vDone: [], vRev: [],
     dQuizDone: [], dChecked: {}, customT: [], customD: [], customV: [],
-    docHistory: [], docDrafts: {}, docUndo: null, deletedDocHist: {}, qWrongIds: []
+    docHistory: [], docDrafts: {}, docUndo: null, deletedDocHist: {}, qWrongIds: [], proDone: [], proWrong: []
   };
 }
 function normalizeState(raw) {
@@ -591,6 +595,8 @@ function normalizeState(raw) {
   if (!base.docUndo || typeof base.docUndo !== 'object' || typeof base.docUndo.content !== 'string') base.docUndo = null;
   if (!base.deletedDocHist || typeof base.deletedDocHist !== 'object') base.deletedDocHist = {};
   if (!Array.isArray(base.qWrongIds)) base.qWrongIds = [];
+  if (!Array.isArray(base.proDone)) base.proDone = [];
+if (!Array.isArray(base.proWrong)) base.proWrong = [];
   return base;
 }
 let S = (() => {
@@ -929,7 +935,9 @@ function mergeState(localRaw, remoteRaw) {
     tDone, tRev, vDone, vRev,
     dQuizDone, dChecked, customT, customD, customV,
     docHistory, docDrafts, docUndo, deletedDocHist,
-    qWrongIds: uniq(L.qWrongIds, R.qWrongIds)
+    qWrongIds: uniq(L.qWrongIds, R.qWrongIds),
+    proDone: uniq(L.proDone, R.proDone),
+    proWrong: uniq(L.proWrong, R.proWrong)
   });
 }
 function canonicalStateStr(obj) {
@@ -1044,7 +1052,7 @@ const NAV = [
   ['trans','英翻中85','languages'],
   ['doc','公文&快刷','file-pen-line'],
   ['vocab','單字卡235','layers'],
-  ['manage','擴充備份','folder-plus']
+  ['pro','專業科目','cog']
 ];
 
 function toast(msg, type='info') {
@@ -2087,6 +2095,57 @@ function speak(t) {
   const u = new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=0.9;
   window.speechSynthesis.speak(u);
 }
+  const V_MNEMONIC_KEY = 'taisugar_v_mnemonics_v1';
+let vAiLoad = false;
+
+function getVMnemonics() {
+  try { return JSON.parse(localStorage.getItem(V_MNEMONIC_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveVMnemonic(id, data) {
+  const all = getVMnemonics();
+  all[id] = data;
+  try { localStorage.setItem(V_MNEMONIC_KEY, JSON.stringify(all)); } catch {}
+}
+async function askVocabMnemonic(id, forceRefresh = false) {
+  const c = allV().find(x => x.id === id);
+  if (!c) return;
+  const cached = getVMnemonics()[id];
+  if (cached && !forceRefresh) return render();
+
+  vAiLoad = true;
+  render();
+  try {
+    const extra = forceRefresh ? '請換一種完全不同的諧音、畫面感或故事聯想，不要重複常見字根。' : '';
+    const res = await callGemini(
+      '你是台糖考試英文助教。用繁體中文、極度精簡白話（每欄不超過45字）教考生記住單字，不要任何廢話或開場白。',
+      `請教我記住英文「${c.en}」（詞性：${c.pos}，中文：${c.zh}）。${extra}`,
+      {
+        type: 'OBJECT',
+        properties: {
+          breakdown: { type: 'STRING', description: '拆字根字首，或用畫面感/諧音一句話記住' },
+          confuse: { type: 'STRING', description: '1~2個意思相近常搞混的字對照（沒有就寫「無」）' },
+          example: { type: 'STRING', description: '一句台糖職場/工程/生活極短例句並附中文翻譯' }
+        },
+        required: ['breakdown', 'confuse', 'example']
+      }
+    );
+    saveVMnemonic(id, res);
+    vFlip = true;
+    toast(forceRefresh ? '已換一種記法！' : '已拆解完成並存進本機快取', 'ok');
+  } catch (e) {
+    if (!(e && (e.noKey || e.noRetry))) toast('連線失敗，請檢查網路或右上角「備份」的 API Key', 'err');
+  } finally {
+    vAiLoad = false;
+    render();
+  }
+}
+async function copyVocabPrompt(id) {
+  const c = allV().find(x => x.id === id);
+  if (!c) return;
+  const ok = await copyText(`請用繁體中文、120字內，用拆字根或畫面感教我背英文「${c.en}」（${c.zh}），順便列1~2個易混字和一句極短例句。`);
+  toast(ok ? '已複製提問，切回 Gemini 貼上即可' : '複製失敗', ok ? 'ok' : 'err');
+}
 function resetVCard() {
   vFlip = false;
   vInput = '';
@@ -2165,6 +2224,30 @@ function viewVocab() {
         </div>` : ''}
       </div>` : ''}
 
+${(() => {
+        const mn = getVMnemonics()[c.id];
+        return `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2 text-xs">
+          ${!mn ? `
+            <div class="flex gap-2">
+              <button onclick="askVocabMnemonic('${c.id}', false)" ${vAiLoad?'disabled':''} class="flex-1 py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold border border-amber-200 flex items-center justify-center gap-1.5">
+                <i data-lucide="${vAiLoad?'loader-2':'sparkles'}" class="w-3.5 h-3.5 ${vAiLoad?'animate-spin':''}"></i>${vAiLoad?'AI 拆解中...':'✨ AI 教我怎麼背'}
+              </button>
+              <button onclick="copyVocabPrompt('${c.id}')" title="沒設 API Key 也可複製去問 Gemini" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0">複製問 AI</button>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-800 flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>AI 速記拆解（已離線快取）</span>
+              <button onclick="askVocabMnemonic('${c.id}', true)" ${vAiLoad?'disabled':''} class="text-[11px] text-slate-500 hover:text-brand-700 font-bold underline">${vAiLoad?'重抽中...':'🔄 換個記法'}</button>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 space-y-1.5 text-slate-700 leading-relaxed">
+              <div><strong class="text-amber-900">【拆解／聯想】</strong>${escHtml(mn.breakdown)}</div>
+              ${mn.confuse && mn.confuse !== '無' ? `<div><strong class="text-amber-900">【易混對照】</strong>${escHtml(mn.confuse)}</div>` : ''}
+              <div><strong class="text-amber-900">【極短例句】</strong>${escHtml(mn.example)}</div>
+            </div>
+          `}
+        </div>`;
+      })()}
       <div class="grid grid-cols-2 gap-3">
         <button onclick="markV('${c.id}',false)" class="py-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-bold text-sm">還不熟</button>
         <button onclick="markV('${c.id}',true)" class="py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm">認識了</button>
@@ -2481,11 +2564,211 @@ function importJ(e) {
 }
 
 // =========================================================================
+  // =========================================================================
+// 12B. TAB 5: 專業科目模組（機件原理 / 機械電學）
+// =========================================================================
+const PRO_SUBJECTS = ['機件原理', '機械電學'];
+let proSub = '機件原理', proCh = '全部', proIdx = 0, proPick = null, proShowFormula = false, proOrder = [];
+
+const PRO_FORMULAS = {
+  '機件原理': [
+    { ch: 'Ch.1 概述', title: '平面機構自由度公式（Grübler）', formula: 'F = 3(N - 1) - 2P_L - P_H', desc: 'N＝連桿數（所有固定座合算1個機架）、P_L＝低對數（面接觸）、P_H＝高對數（點/線接觸）。' },
+    { ch: 'Ch.1 概述', title: '拘束運動鏈判別式（純低對）', formula: 'P = (3/2)N - 2', desc: '就是把 F = 1 代入自由度公式移項而來；符合此式代表為「拘束運動鏈」。' },
+    { ch: 'Ch.1 概述', title: '複接樞軸（多桿共點）計算', formula: 'P = m - 1', desc: 'm 個機件接在同一個圓點（樞軸）時，對偶數為 m - 1（例如 3 桿共點算 2 對）。' },
+    { ch: 'Ch.1 概述', title: '運動鏈類型判定', formula: 'F ≤ 0 固定鏈｜F = 1 拘束鏈｜F ≥ 2 無拘束鏈', desc: 'F = 1 才能成為有用的「機構」（確切相對運動）；三連桿組 F = 0 為呆鏈/結構。' }
+  ],
+  '機械電學': []
+};
+
+const PRO_DB = [
+  // Ch.1 概述（20 題：公式符號、易錯加強、觀念陷阱、秒殺計算）
+  { id:'m1-01', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'下列有關機件分類的敘述，何者「錯誤」？', opts:['軸承及機架為固定機件','連桿及軸為控制機件','螺栓、螺帽及鍵為連結機件','齒輪、凸輪及摩擦輪為傳動機件'], ans:1, exp:'「軸（轉軸）」屬於傳動機件，不是控制機件；連桿才是控制機件。' },
+  { id:'m1-02', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'「滾珠螺桿」在機件分類與運動對分類上，分別屬於何者？', opts:['連結機件／低對','傳動機件／低對','傳動機件／高對','控制機件／高對'], ans:2, exp:'滾珠螺桿負責將旋轉變直線（傳動機件），內部靠鋼珠與螺紋「點接觸」，屬於高對！' },
+  { id:'m1-03', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'下列有關「機構」與「機械」的敘述，何者「錯誤」？', opts:['機械常是一系列機構的組合','兩者皆由機件組成且具確切相對運動','曲柄、連桿、活塞與汽缸的組合為機構','機構可傳遞能量與運動，並對外作功'], ans:3, exp:'口訣記死：機構「不會」對外作功，會對外作功的是「機械」。' },
+  { id:'m1-04', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'「彈簧」在六大機件分類中，屬於哪一種機件？', opts:['固定機件','連結機件','控制機件','傳動機件'], ans:2, exp:'彈簧用來儲存能量、減震或控制從動件位置，屬於「控制機件」（常被誤選成固定機件）。' },
+  { id:'m1-05', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'兩剛體機件作直接接觸傳動時，下列有關「純滾動接觸」的敘述何者正確？', opts:['接觸點之瞬時線速度大小相等、方向相反','接觸點之間無相對滑動速度發生','接觸點不會落在兩圓心的連心線上','齒輪傳動全程皆為純滾動接觸'], ans:1, exp:'純滾動＝無相對滑動（瞬時線速度大小相等、方向相同），且接觸點恆在連心線上；齒輪僅在節點為純滾動。' },
+  { id:'m1-06', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'兩機件作「直接滑動接觸」時，接觸點的線速度分量關係為何？', opts:['切線分速度大小相等、方向相反','法線分速度大小相等、方向相同','法線分速度大小不等、方向相同','接觸點恆落在兩軸心連心線上'], ans:1, exp:'兩剛體要維持接觸（不分離也不互穿），接觸點的「法線分速度」必大小相等、方向相同；切線分速度不等才叫滑動。' },
+  { id:'m1-07', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'下列哪一組機件的接觸屬於「高對（點或線接觸）」？', opts:['鳩尾座與鳩尾槽','軸與滑動軸承','平板凸輪與滾子從動件','螺栓與螺帽'], ans:2, exp:'凸輪與從動件、齒輪、滾珠螺桿、摩擦輪皆為點/線接觸（高對）；鳩尾槽、滑動軸承、一般螺桿皆為面接觸（低對）。' },
+  { id:'m1-08', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'下列有關「自鎖對」與「力鎖對」的敘述，何者正確？', opts:['汽缸與活塞屬於自鎖對（完全對偶）','平板凸輪與從動件屬於自鎖對','螺旋對必須靠外力維持接觸，屬力鎖對','圓柱形凸輪與從動件靠彈簧維持，屬力鎖對'], ans:0, exp:'汽缸與活塞靠幾何形狀本身就能拘束接觸，屬自鎖對；平板凸輪靠彈簧或重力維持接觸，屬力鎖對。' },
+  { id:'m1-09', sub:'機件原理', ch:'Ch.1 概述', tag:'🔥 易錯加強', q:'下列有關傳動方式的敘述，何者正確？', opts:['皮帶、凸輪與鏈條皆為撓性中間物','撓性連接物能同時傳送拉力與推力','油壓千斤頂屬於間接接觸傳動之流體連接','火車車輪與鐵軌間屬於滑動接觸'], ans:2, exp:'油壓千斤頂靠液體（流體中間物）傳遞推力；撓性體只能傳拉力不能傳推力；火車輪與鐵軌為滾動接觸。' },
+  { id:'m1-10', sub:'機件原理', ch:'Ch.1 概述', tag:'📐 公式與符號', q:'平面機構自由度公式 F = 3(N - 1) - 2P_L - P_H 中，符號「N」代表什麼？', opts:['不含機架的活動連桿數','包含機架在內的總機件（連桿）數','低對總數','高對總數'], ans:1, exp:'N 是「總機件數（含機架）」！公式裡的 (N - 1) 就是在扣掉固定不動的那 1 個機架。' },
+  { id:'m1-11', sub:'機件原理', ch:'Ch.1 概述', tag:'📐 公式與符號', q:'在自由度公式 F = 3(N - 1) - 2P_L - P_H 中，為什麼低對數 P_L 要乘以 2，高對數 P_H 乘以 1？', opts:['低對拘束 2 個自由度，高對拘束 1 個自由度','低對有 2 個自由度，高對有 1 個自由度','低對接觸面積是高對的 2 倍','為了方便計算隨意訂的係數'], ans:0, exp:'平面剛體原本有 3 個自由度；1 個低對（面接觸）會鎖死 2 個自由度（剩 1 個），1 個高對（點/線接觸）只鎖死 1 個自由度（剩 2 個）。' },
+  { id:'m1-12', sub:'機件原理', ch:'Ch.1 概述', tag:'📐 公式與符號', q:'若一平面機構全部由低對組成，當算出的自由度 F = 1 時，可移項推導出哪條判別式？', opts:['P = 2N - 3','P = (3/2)N - 2','P = (3/2)N - 1','P = 3N - 4'], ans:1, exp:'由 3(N - 1) - 2P = 1 → 2P = 3N - 4 → P = (3/2)N - 2。考試兩種寫法都會出現！' },
+  { id:'m1-13', sub:'機件原理', ch:'Ch.1 概述', tag:'📐 公式與符號', q:'在數平面機構的「機架」時，若圖面上畫了 3 個固定支座與 1 個固定滑槽，這 4 個固定處共算幾個連桿（機件）？', opts:['4 個','3 個','2 個','1 個'], ans:3, exp:'鐵律：所有固定在地面上的支座、軸承座、固定導槽，不管畫在幾個地方，全部合併只算「1 個機架」。' },
+  { id:'m1-14', sub:'機件原理', ch:'Ch.1 概述', tag:'🧠 觀念陷阱', q:'空間中的運動對，其自由度最多與最少分別為多少？', opts:['最多 6，最少 0','最多 5，最少 1','最多 3，最少 1','最多 5，最少 0'], ans:1, exp:'空間剛體有 6 個自由度；構成運動對至少拘束 1 個（剩 5），且必須能相對運動故至少留 1 個自由度（最多 5、最少 1）。' },
+  { id:'m1-15', sub:'機件原理', ch:'Ch.1 概述', tag:'🧠 觀念陷阱', q:'「螺旋對（螺栓與螺帽）」同時具有直線移動與旋轉運動，請問其自由度為多少？', opts:['1','2','3','0'], ans:0, exp:'超級陷阱題！雖然同時轉又往前跑，但「轉一圈一定前進一個導程」，兩者被螺距鎖死不是獨立的，所以自由度只有 1！' },
+  { id:'m1-16', sub:'機件原理', ch:'Ch.1 概述', tag:'🧠 觀念陷阱', q:'下列有關「對偶倒置（運動鏈倒置）」的敘述，何者正確？', opts:['低對偶倒置後，會改變兩機件間的相對運動','高對偶倒置後，不影響兩機件間的相對運動','低對偶倒置後，不影響兩機件的絕對運動','低對偶倒置後，不改變相對運動，但絕對運動會改變'], ans:3, exp:'對偶倒置（換不同機件當固定機架）時，兩機件間的「相對運動」不變，但對地面的「絕對運動」會改變。' },
+  { id:'m1-17', sub:'機件原理', ch:'Ch.1 概述', tag:'🧠 觀念陷阱', q:'汽車引擎的「汽缸活塞機構（曲柄滑塊機構）」，共有幾個機件？屬於幾連桿組？', opts:['3 個機件／三連桿組','4 個機件／四連桿組','5 個機件／五連桿組','6 個機件／六連桿組'], ans:1, exp:'汽缸（機架1）＋曲柄（2）＋連桿（3）＋活塞（4）＝共 4 個機件，是「四連桿組」的變形（拘束運動鏈），不是三連桿！' },
+  { id:'m1-18', sub:'機件原理', ch:'Ch.1 概述', tag:'🧮 秒殺計算', q:'有一純低對連桿機構，若其共有 19 個對偶（P = 19），且為拘束運動鏈（F = 1），則該機構應有多少個機件（N）？', opts:['10 個','12 個','14 個','16 個'], ans:2, exp:'代入 P = (3/2)N - 2 → 19 = 1.5N - 2 → 1.5N = 21 → N = 14 個。' },
+  { id:'m1-19', sub:'機件原理', ch:'Ch.1 概述', tag:'🧮 秒殺計算', q:'某平面機構共有 8 個連桿（N = 8），其中包含 2 處「3 桿共點」的複接樞軸，經計算總對偶數 P = 10（全為低對），此機構屬於何種運動鏈？', opts:['拘束運動鏈（F = 1）','無拘束運動鏈（F = 2）','固定鏈／呆鏈（F = 0）','過拘束結構（F = -1）'], ans:0, exp:'這就是課本第 25 題！代入 F = 3(8 - 1) - 2(10) = 21 - 20 = 1，為「拘束運動鏈」。' },
+  { id:'m1-20', sub:'機件原理', ch:'Ch.1 概述', tag:'🧮 秒殺計算', q:'當 4 根連桿同時鉸接在「同一個圓點（複接樞軸）」上時，該點應該計算為幾個迴轉對？', opts:['1 個','2 個','3 個','4 個'], ans:2, exp:'複接樞軸口訣：m 桿共點算 (m - 1) 對。4 根桿接在同一點，就是 4 - 1 = 3 個迴轉對。' }
+];
+
+function getProList() {
+  let list = PRO_DB.filter(x => x.sub === proSub);
+  if (proCh === '⭐ 我的錯題本') {
+    list = list.filter(x => (S.proWrong || []).includes(x.id));
+  } else if (proCh !== '全部') {
+    list = list.filter(x => x.ch === proCh);
+  }
+  if (proOrder.length) {
+    const map = new Map(list.map(x => [x.id, x]));
+    const ordered = proOrder.map(id => map.get(id)).filter(Boolean);
+    if (ordered.length === list.length) return ordered;
+  }
+  return list;
+}
+function shufflePro() {
+  const list = getProList();
+  proOrder = list.map(x => x.id).sort(() => Math.random() - 0.5);
+  proIdx = 0; proPick = null;
+  toast('已隨機洗牌本區題目！', 'ok');
+  render();
+}
+function pickPro(optIdx) {
+  const list = getProList();
+  const q = list[proIdx];
+  if (!q) return;
+  proPick = optIdx;
+  if (!Array.isArray(S.proDone)) S.proDone = [];
+  if (!Array.isArray(S.proWrong)) S.proWrong = [];
+  if (!S.proDone.includes(q.id)) S.proDone.push(q.id);
+  if (optIdx === q.ans) {
+    S.proWrong = S.proWrong.filter(id => id !== q.id);
+  } else if (!S.proWrong.includes(q.id)) {
+    S.proWrong.push(q.id);
+  }
+  save();
+  render();
+}
+function toggleProWrong(id) {
+  if (!Array.isArray(S.proWrong)) S.proWrong = [];
+  if (S.proWrong.includes(id)) {
+    S.proWrong = S.proWrong.filter(x => x !== id);
+    toast('已移出錯題本', 'info');
+  } else {
+    S.proWrong.push(id);
+    toast('已收進專業科目錯題本', 'warn');
+  }
+  save();
+  render();
+}
+function viewPro() {
+  const subItems = PRO_DB.filter(x => x.sub === proSub);
+  const chapters = ['全部', ...new Set(subItems.map(x => x.ch)), '⭐ 我的錯題本'];
+  const wrongCnt = subItems.filter(x => (S.proWrong || []).includes(x.id)).length;
+  const doneCnt = subItems.filter(x => (S.proDone || []).includes(x.id)).length;
+  const list = getProList();
+  if (proIdx >= list.length) proIdx = 0;
+  const q = list[proIdx];
+  const formulas = PRO_FORMULAS[proSub] || [];
+
+  return `
+  <div class="space-y-4">
+    <!-- 科目切換列 -->
+    <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-1">
+      ${PRO_SUBJECTS.map(sub => {
+        const cnt = PRO_DB.filter(x => x.sub === sub).length;
+        return `<button onclick="proSub='${sub}';proCh='全部';proIdx=0;proPick=null;proOrder=[];proShowFormula=false;render();" class="py-2 px-2 rounded-xl text-xs font-bold transition ${proSub===sub?'bg-brand-600 text-white shadow-xs':'text-slate-600 hover:bg-slate-50'}">
+          ${sub}<span class="ml-1 text-[10px] opacity-80">${cnt ? `(${cnt})` : '(待補)'}</span>
+        </button>`;
+      }).join('')}
+    </div>
+
+    ${subItems.length === 0 ? `
+      <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-2">
+        <div class="text-base font-bold text-slate-800">📚 ${proSub} 題庫位置已留好！</div>
+        <p class="text-xs text-slate-500 leading-relaxed">等之後讀到「${proSub}」時，直接把整理好的 JSON 貼進 <code>PRO_DB</code>，這裡就會自動解鎖章節與刷題介面，完全不用改版面。</p>
+      </div>
+    ` : `
+      <!-- 章節與工具列 -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        ${chapters.map(ch => `
+          <button onclick="proCh='${ch}';proIdx=0;proPick=null;proOrder=[];render();" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold ${proCh===ch?'bg-slate-800 text-white':'bg-white border border-slate-200 text-slate-600'}">
+            ${ch}${ch==='⭐ 我的錯題本' ? ` (${wrongCnt})` : ''}
+          </button>`).join('')}
+      </div>
+
+      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <button onclick="proShowFormula=!proShowFormula;render();" class="px-3 py-1.5 rounded-xl font-bold border ${proShowFormula?'bg-indigo-50 border-indigo-300 text-indigo-800':'bg-slate-50 border-slate-200 text-slate-700'}">
+            📖 公式速查卡
+          </button>
+          <button onclick="shufflePro()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center gap-1">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>洗牌
+          </button>
+        </div>
+        <span class="font-bold text-brand-700">已刷：${doneCnt} / ${subItems.length}</span>
+      </div>
+
+      ${proShowFormula ? `
+        <div class="bg-indigo-50/50 border border-indigo-200 rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="font-bold text-indigo-900">📐 ${proSub}｜核心公式與符號速查</div>
+          ${formulas.map(f => `
+            <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-800">${escHtml(f.title)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">${escHtml(f.ch)}</span>
+              </div>
+              <div class="font-mono font-extrabold text-brand-700 text-sm bg-brand-50/60 px-2.5 py-1.5 rounded-lg">${escHtml(f.formula)}</div>
+              <p class="text-slate-600 leading-relaxed">${escHtml(f.desc)}</p>
+            </div>`).join('')}
+        </div>
+      ` : ''}
+
+      ${!q ? `
+        <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-2">
+          <div class="text-sm font-bold text-slate-800">🎉 目前錯題本是空的！</div>
+          <button onclick="proCh='全部';proIdx=0;proPick=null;render();" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">回到全部題目</button>
+        </div>
+      ` : `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 font-bold">${escHtml(q.ch)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-accent-50 text-accent-600 font-bold">${escHtml(q.tag)}</span>
+              <span class="text-slate-400">第 ${proIdx+1} / ${list.length} 題</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleProWrong('${q.id}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${(S.proWrong||[]).includes(q.id)?'bg-amber-50 border-amber-300 text-amber-800':'bg-white border-slate-200 text-slate-500'}">
+                ${(S.proWrong||[]).includes(q.id)?'⭐ 已在錯題本':'☆ 收藏錯題'}
+              </button>
+              <button onclick="proIdx=(proIdx-1+${list.length})%${list.length};proPick=null;render();" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button onclick="proIdx=(proIdx+1)%${list.length};proPick=null;render();" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+
+          <h3 class="font-bold text-slate-800 text-base leading-relaxed">${escHtml(q.q)}</h3>
+
+          <div class="space-y-2">
+            ${q.opts.map((opt, idx) => {
+              let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-400';
+              if (proPick !== null) {
+                if (idx === q.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                else if (idx === proPick) cls = 'bg-red-50 border-red-400 text-red-800';
+              }
+              return `<button onclick="pickPro(${idx})" ${proPick!==null?'disabled':''} class="w-full text-left p-3.5 rounded-xl border text-sm transition ${cls}">${String.fromCharCode(65+idx)}. ${escHtml(opt)}</button>`;
+            }).join('')}
+          </div>
+
+          ${proPick !== null ? `
+            <div class="p-3.5 rounded-xl text-xs leading-relaxed ${proPick===q.ans?'bg-emerald-50 text-emerald-900 border border-emerald-200':'bg-amber-50 text-amber-900 border border-amber-200'}">
+              <strong>${proPick===q.ans?'✅ 正確！':'💡 解析（已自動加入錯題本）：'}</strong>${escHtml(q.exp)}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="proIdx=(proIdx+1)%${list.length};proPick=null;render();" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">下一題</button>
+            </div>
+          ` : ''}
+        </div>
+      `}
+    `}
+  </div>`;
+}
 // 13. BOOTSTRAP
 // =========================================================================
 function render() {
   const m = document.getElementById('app-main');
-  m.innerHTML = tab==='home'?viewHome():tab==='trans'?viewTrans():tab==='doc'?viewDoc():tab==='vocab'?viewVocab():viewManage();
+ m.innerHTML = tab==='home'?viewHome():tab==='trans'?viewTrans():tab==='doc'?viewDoc():tab==='vocab'?viewVocab():tab==='pro'?viewPro():viewManage();
   lucide.createIcons();
 }
 window.onload = () => {
